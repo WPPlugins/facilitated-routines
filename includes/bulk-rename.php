@@ -1,0 +1,50 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+add_action( 'wp_ajax_faciro_settings_prepare_bulk', function(){
+    if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error(); }
+    check_ajax_referer( 'faciro_settings_prepare' );
+    /* phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Contagem de posts com destaque via WP_Query, mitigada por fields=ids. */
+    $q = new WP_Query( array(
+        'post_type'      => 'post',
+        'post_status'    => array('publish','future','draft','pending','private'),
+        /* phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Contagem por posts com destaque via meta é necessária. */
+        /* phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Contagem depende de meta EXISTS, consulta limitada. */
+        'meta_query'     => array( array( 'key' => '_thumbnail_id', 'compare' => 'EXISTS' ) ),
+        'fields'         => 'ids',
+        'posts_per_page' => 1,
+    ) );
+    $total = (int) $q->found_posts;
+    $batch = max( 5, min( 50, apply_filters( 'faciro_settings_bulk_batch', 25 ) ) );
+    wp_send_json_success( array( 'total' => $total, 'batch' => $batch ) );
+} );add_action( 'wp_ajax_faciro_settings_process_bulk', function(){
+    if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error(); }
+    check_ajax_referer( 'faciro_settings_process' );
+    $page  = max(1, absint($_POST['page'] ?? 1));
+    $batch = max(1, min(100, absint($_POST['batch'] ?? 25)));
+    $q = new WP_Query( array(
+        'post_type' => 'post',
+        'post_status' => array('publish','future','draft','pending','private'),
+        /* phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Precisamos filtrar posts com imagem destacada para renomear */
+        'meta_query' => array( array( 'key' => '_thumbnail_id', 'compare' => 'EXISTS' ) ),
+        'orderby' => 'ID',
+        'order' => 'ASC',
+        'posts_per_page' => $batch,
+        'paged' => $page,
+        'fields' => 'ids',
+        'no_found_rows' => true,
+        'update_post_meta_cache' => false,
+        'update_post_term_cache' => false,
+    ) );
+    $renamed=0;$skipped=0;$errors=0;$processed=0;
+    foreach( $q->posts as $post_id ){
+        $processed++;
+        $thumb_id = get_post_thumbnail_id( $post_id );
+        if ( ! $thumb_id ) { $skipped++; continue; }
+        $res = faciro_rename_attachment_to_post_title( $thumb_id, $post_id );
+        if ( true === $res ) { $renamed++; }
+        elseif ( 'skip' === $res ) { $skipped++; }
+        else { $errors++; }
+    }
+    $done = ( count($q->posts) < $batch || 0 === $processed );
+    wp_send_json_success( compact('processed','renamed','skipped','errors','done') );
+} );

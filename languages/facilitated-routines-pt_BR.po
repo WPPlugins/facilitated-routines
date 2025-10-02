@@ -1,0 +1,24 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Facilitated Routines 2.5.2\n"
+"POT-Creation-Date: 2025-09-17 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: facilitated-routines\n"
+
+#: includes/admin-ui.php
+msgid "Images"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "WordPress"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Security"
+msgstr ""
+
+#: facilitated-routines.php
+msgid "Settings"
+msgstr ""
