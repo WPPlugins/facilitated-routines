@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Facilitated Routines
- * Description: Automatize tarefas repetitivas e otimize seu Wordpress
- * Version:     2.6.30
+ * Description: Optimizes images on demand and generates webp files to improve SEO. Security tweaks, media cleanup, and more.
+ * Version:     2.6.31
  * Author:      Lucas Ferraz SEO
  * Author URI:  https://lucasferrazseo.com
  * Requires at least: 6.8
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 define( 'FACIRO_MIN_WP',  '6.8' );
 define( 'FACIRO_MIN_PHP', '8.0' );
-define( 'FACIRO_VERSION', '2.6.30' );
+define( 'FACIRO_VERSION', '2.6.31' );
 define( 'FACIRO_FILE', __FILE__ );
 define( 'FACIRO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FACIRO_URL', plugin_dir_url( __FILE__ ) );
@@ -30,8 +30,8 @@ function faciro_activation_check() {
     if ( ! faciro_requirements_met() ) {
         if ( function_exists( 'deactivate_plugins' ) ) { deactivate_plugins( plugin_basename( __FILE__ ) ); }
         wp_die(
-            '<h1>Requisitos não atendidos</h1><p>WordPress ' . esc_html( FACIRO_MIN_WP ) . ' e PHP ' . esc_html( FACIRO_MIN_PHP ) . ' necessários.</p>',
-            'Requisitos não atendidos',
+            '<h1>Requirements not met</h1><p>WordPress ' . esc_html( FACIRO_MIN_WP ) . ' and PHP ' . esc_html( FACIRO_MIN_PHP ) . ' required.</p>',
+            'Requirements not met',
             array( 'back_link' => true )
         );
     }
@@ -57,8 +57,8 @@ function faciro_activation_check() {
     if ( $missing ) {
         if ( function_exists( 'deactivate_plugins' ) ) { deactivate_plugins( plugin_basename( __FILE__ ) ); }
         wp_die(
-            '<h1>Arquivos faltando</h1><p>Os módulos abaixo não foram encontrados e a ativação foi interrompida:</p><pre>' . esc_html( implode( "\n", $missing ) ) . '</pre><p>Reenvie o plugin completo.</p>',
-            'Arquivos faltando',
+            '<h1>Missing files</h1><p>The modules below were not found and activation was interrupted:</p><pre>' . esc_html( implode( "\n", $missing ) ) . '</pre><p>Please resend the complete plugin.</p>',
+            'Missing files',
             array( 'back_link' => true )
         );
     }
@@ -66,6 +66,16 @@ function faciro_activation_check() {
 register_activation_hook( __FILE__, 'faciro_activation_check' );
 
 if ( ! faciro_requirements_met() ) { return; }
+
+// Load plugin textdomain
+add_action( 'init', function() {
+    load_plugin_textdomain( 'facilitated-routines', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+});
+
+// Register script translations for JavaScript
+add_action( 'admin_enqueue_scripts', function() {
+    wp_set_script_translations( 'facilitated-routines-ui', 'facilitated-routines', plugin_dir_path( __FILE__ ) . 'languages' );
+});
 
 function faciro_register_error( $msg ) {
     $list = get_transient( 'faciro_module_errors' );
@@ -77,7 +87,7 @@ add_action( 'admin_notices', function(){
     $list = get_transient( 'faciro_module_errors' );
     if ( empty( $list ) || ! is_admin() ) { return; }
     delete_transient( 'faciro_module_errors' );
-    echo '<div class="notice notice-error"><p><strong>Facilitated Routines</strong>: problemas ao carregar módulos:</p><ul style="margin-left:20px;">';
+    echo '<div class="notice notice-error"><p><strong>Facilitated Routines</strong>: problems loading modules:</p><ul style="margin-left:20px;">';
     foreach ( $list as $m ) { echo '<li>' . esc_html( $m ) . '</li>'; }
     echo '</ul></div>';
 } );
@@ -85,7 +95,7 @@ add_action( 'admin_notices', function(){
 function faciro_safe_include( $relative, $label = '' ) {
     $path = FACIRO_DIR . ltrim( $relative, '/' );
     if ( file_exists( $path ) ) { include_once $path; return true; }
-    faciro_register_error( ( $label ? $label . ' ' : '' ) . '(' . $relative . ') ausente' );
+    faciro_register_error( ( $label ? $label . ' ' : '' ) . '(' . $relative . ') missing' );
     return false;
 }
 
@@ -122,15 +132,15 @@ add_action( 'plugins_loaded', function(){
     faciro_safe_include( 'includes/i18n.php', 'Translations' );
     faciro_safe_include( 'includes/admin-ui.php', 'Admin UI' );
     faciro_safe_include( 'includes/jobs.php', 'Jobs' );
-    faciro_safe_include( 'includes/rename-on-save.php', 'Renomeio ao salvar' );
-    faciro_safe_include( 'includes/bulk-rename.php', 'Renomeação em massa' );
-    faciro_safe_include( 'includes/clean-unused.php', 'Limpeza de mídias' );
-    faciro_safe_include( 'includes/find-missing-featured.php', 'Posts sem destaque' );
-    faciro_safe_include( 'includes/broken-images.php', 'Imagens quebradas' );
-    faciro_safe_include( 'includes/webp-generation.php', 'Geração WebP' );
-    faciro_safe_include( 'includes/wp-tweaks.php', 'Ajustes WordPress' );
-    faciro_safe_include( 'includes/wp-hardening.php', 'Endurecimento WordPress' );
-    faciro_safe_include( 'includes/security.php', 'Segurança' );
+    faciro_safe_include( 'includes/rename-on-save.php', 'Rename on save' );
+    faciro_safe_include( 'includes/bulk-rename.php', 'Bulk rename' );
+    faciro_safe_include( 'includes/clean-unused.php', 'Clean unused media' );
+    faciro_safe_include( 'includes/find-missing-featured.php', 'Find missing featured' );
+    faciro_safe_include( 'includes/broken-images.php', 'Broken images' );
+    faciro_safe_include( 'includes/webp-generation.php', 'WebP generation' );
+    faciro_safe_include( 'includes/wp-tweaks.php', 'WordPress tweaks' );
+    faciro_safe_include( 'includes/wp-hardening.php', 'WordPress hardening' );
+    faciro_safe_include( 'includes/security.php', 'Security' );
 }, 12 );
 
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function( $links ){

@@ -16,7 +16,7 @@ function faciro_sec_write_htaccess( $dir ) {
     if ( file_exists( $file ) ) {
         $current = @file_get_contents( $file );
         if ( $current === false ) { return false; }
-        if ( strpos( $current, faciro_sec_marker() ) !== 0 ) { faciro_register_error( sprintf( 'Arquivo .htaccess existente em %s não foi alterado.', $dir ) ); return false; }
+        if ( strpos( $current, faciro_sec_marker() ) !== 0 ) { return false; }
     }
     $ok = @file_put_contents( $file, $content );
     if ( $ok === false ) { faciro_register_error( sprintf( 'Sem permissão para gravar .htaccess em %s', $dir ) ); return false; }

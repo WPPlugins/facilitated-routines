@@ -1,24 +1,341 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Facilitated Routines 2.5.2\n"
-"POT-Creation-Date: 2025-09-17 00:00+0000\n"
+"Project-Id-Version: Facilitated Routines 2.6.31\n"
+"POT-Creation-Date: 2025-01-09 15:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Domain: facilitated-routines\n"
+"Language: es_ES\n"
+
+#: includes/admin-ui.php
+msgid "Settings"
+msgstr "Configuración"
 
 #: includes/admin-ui.php
 msgid "Images"
-msgstr ""
+msgstr "Imágenes"
 
 #: includes/admin-ui.php
-msgid "WordPress"
-msgstr ""
+msgid "Tools"
+msgstr "Herramientas"
 
 #: includes/admin-ui.php
-msgid "Security"
-msgstr ""
-
-#: facilitated-routines.php
 msgid "Settings"
-msgstr ""
+msgstr "Configuración"
+
+#: includes/admin-ui.php
+msgid "SEO friendly images"
+msgstr "Imágenes SEO friendly"
+
+#: includes/admin-ui.php
+msgid "Renames the image file to the post title slug."
+msgstr "Renombra el archivo de imagen al slug del título del post."
+
+#: includes/admin-ui.php
+msgid "Generate all thumbnails on demand"
+msgstr "Generar todas las miniaturas bajo demanda"
+
+#: includes/admin-ui.php
+msgid "Generates all sizes when needed by the site."
+msgstr "Genera todos los tamaños cuando el sitio los necesite."
+
+#: includes/admin-ui.php
+msgid "Optimize all images on demand"
+msgstr "Optimizar todas las imágenes bajo demanda"
+
+#: includes/admin-ui.php
+msgid "Activates the included module for optimization when requested."
+msgstr "Activa el módulo incluido para optimización cuando se solicite."
+
+#: includes/admin-ui.php
+msgid "Create .webp version for original and sizes when possible."
+msgstr "Crear versión .webp para original y tamaños cuando sea posible."
+
+#: includes/admin-ui.php
+msgid "Generates WebP files from JPG and PNG whenever possible."
+msgstr "Genera archivos WebP a partir de JPG y PNG siempre que sea posible."
+
+#: includes/admin-ui.php
+msgid "Save Settings"
+msgstr "Guardar Configuración"
+
+#: includes/admin-ui.php
+msgid "Bulk Rename"
+msgstr "Renombrado Masivo"
+
+#: includes/admin-ui.php
+msgid "Renames the featured image files of all posts to the slug of each post title, with progress."
+msgstr "Renombra los archivos de imagen destacada de todos los posts al slug del título de cada post, con progreso."
+
+#: includes/admin-ui.php
+msgid "Start Rename"
+msgstr "Iniciar Renombrado"
+
+#: includes/admin-ui.php
+msgid "Clean Unused Media"
+msgstr "Limpiar Medios No Utilizados"
+
+#: includes/admin-ui.php
+msgid "Removes image attachments not used in post and page content and not set as featured."
+msgstr "Elimina adjuntos de imagen no utilizados en el contenido de posts y páginas y no establecidos como destacados."
+
+#: includes/admin-ui.php
+msgid "Clean Media"
+msgstr "Limpiar Medios"
+
+#: includes/admin-ui.php
+msgid "Find Posts without Featured Image"
+msgstr "Encontrar Posts sin Imagen Destacada"
+
+#: includes/admin-ui.php
+msgid "List posts without featured images with progress."
+msgstr "Lista posts sin imágenes destacadas con progreso."
+
+#: includes/admin-ui.php
+msgid "Find Posts"
+msgstr "Buscar Posts"
+
+#: includes/admin-ui.php
+msgid "Results"
+msgstr "Resultados"
+
+#: includes/admin-ui.php
+msgid "Find Broken Images"
+msgstr "Encontrar Imágenes Rotas"
+
+#: includes/admin-ui.php
+msgid "Search for missing images in post content and featured images, with progress."
+msgstr "Buscar imágenes faltantes en el contenido de posts e imágenes destacadas, con progreso."
+
+#: includes/admin-ui.php
+msgid "Find Broken Images"
+msgstr "Buscar Imágenes Rotas"
+
+#: includes/admin-ui.php
+msgid "Remove All Broken Images"
+msgstr "Eliminar Todas las Imágenes Rotas"
+
+#: includes/admin-ui.php
+msgid "Performance and Security"
+msgstr "Rendimiento y Seguridad"
+
+#: includes/admin-ui.php
+msgid "Optimize your WordPress performance and security with these advanced settings."
+msgstr "Optimiza el rendimiento y seguridad de tu WordPress con estas configuraciones avanzadas."
+
+#: includes/admin-ui.php
+msgid "Hide WordPress version"
+msgstr "Ocultar versión de WordPress"
+
+#: includes/admin-ui.php
+msgid "Hides the WordPress version from the source code"
+msgstr "Oculta la versión de WordPress del código fuente"
+
+#: includes/admin-ui.php
+msgid "Disable Heartbeat"
+msgstr "Deshabilitar Heartbeat"
+
+#: includes/admin-ui.php
+msgid "Disables Heartbeat to reduce AJAX requests"
+msgstr "Deshabilita Heartbeat para reducir solicitudes AJAX"
+
+#: includes/admin-ui.php
+msgid "Disable Dashicons on the front end"
+msgstr "Deshabilitar Dashicons en el frontend"
+
+#: includes/admin-ui.php
+msgid "Removes Dashicons from frontend for better performance"
+msgstr "Elimina Dashicons del frontend para mejor rendimiento"
+
+#: includes/admin-ui.php
+msgid "Remove Shortlink"
+msgstr "Eliminar Shortlink"
+
+#: includes/admin-ui.php
+msgid "Removes WordPress shortlink functionality"
+msgstr "Elimina la funcionalidad de shortlink de WordPress"
+
+#: includes/admin-ui.php
+msgid "Disable Embed"
+msgstr "Deshabilitar Embed"
+
+#: includes/admin-ui.php
+msgid "Disables WordPress embed functionality"
+msgstr "Deshabilita la funcionalidad de embed de WordPress"
+
+#: includes/admin-ui.php
+msgid "Disable XML-RPC"
+msgstr "Deshabilitar XML-RPC"
+
+#: includes/admin-ui.php
+msgid "Disables XML-RPC for enhanced security"
+msgstr "Deshabilita XML-RPC para mayor seguridad"
+
+#: includes/admin-ui.php
+msgid "Remove RSD links"
+msgstr "Eliminar enlaces RSD"
+
+#: includes/admin-ui.php
+msgid "Removes RSD (Really Simple Discovery) links"
+msgstr "Elimina enlaces RSD (Really Simple Discovery)"
+
+#: includes/admin-ui.php
+msgid "Remove FSE Global Styles"
+msgstr "Eliminar Estilos Globales FSE"
+
+#: includes/admin-ui.php
+msgid "Removes Full Site Editing global styles"
+msgstr "Elimina estilos globales de Full Site Editing"
+
+#: includes/admin-ui.php
+msgid "Remove emoticon scripts"
+msgstr "Eliminar scripts de emojis"
+
+#: includes/admin-ui.php
+msgid "Removes WordPress emoji scripts"
+msgstr "Elimina scripts de emojis de WordPress"
+
+#: includes/admin-ui.php
+msgid "Header cleanup"
+msgstr "Limpieza de encabezado"
+
+#: includes/admin-ui.php
+msgid "Cleans unnecessary header information"
+msgstr "Limpia información innecesaria del encabezado"
+
+#: includes/admin-ui.php
+msgid "Strip version from assets"
+msgstr "Eliminar versión de assets"
+
+#: includes/admin-ui.php
+msgid "Removes version from CSS and JS files"
+msgstr "Elimina versión de archivos CSS y JS"
+
+#: includes/admin-ui.php
+msgid "Hide login errors"
+msgstr "Ocultar errores de login"
+
+#: includes/admin-ui.php
+msgid "Hides login errors for enhanced security"
+msgstr "Oculta errores de login para mayor seguridad"
+
+#: includes/admin-ui.php
+msgid "Disable all RSS and Atom feeds"
+msgstr "Deshabilitar todos los feeds RSS y Atom"
+
+#: includes/admin-ui.php
+msgid "Disables all RSS and Atom feeds"
+msgstr "Deshabilita todos los feeds RSS y Atom"
+
+#: includes/admin-ui.php
+msgid "Hide admin bar on the front end"
+msgstr "Ocultar barra de admin en el frontend"
+
+#: includes/admin-ui.php
+msgid "Hides admin bar on the frontend"
+msgstr "Oculta la barra de admin en el frontend"
+
+#: includes/admin-ui.php
+msgid "Prevent multisite signup page"
+msgstr "Prevenir página de registro multisite"
+
+#: includes/admin-ui.php
+msgid "Prevents multisite signup page"
+msgstr "Previene página de registro en multisite"
+
+#: includes/admin-ui.php
+msgid "Remove X-Pingback header"
+msgstr "Eliminar encabezado X-Pingback"
+
+#: includes/admin-ui.php
+msgid "Removes X-Pingback header"
+msgstr "Elimina encabezado X-Pingback"
+
+#: includes/admin-ui.php
+msgid "Disable Rank Math sitemap cache"
+msgstr "Deshabilitar cache del sitemap Rank Math"
+
+#: includes/admin-ui.php
+msgid "Disables Rank Math sitemap cache"
+msgstr "Deshabilita cache del sitemap de Rank Math"
+
+#: includes/admin-ui.php
+msgid "Import and Export"
+msgstr "Importar y Exportar"
+
+#: includes/admin-ui.php
+msgid "Use native WordPress tools to import or export posts."
+msgstr "Usa las herramientas nativas de WordPress para importar o exportar posts."
+
+#: includes/admin-ui.php
+msgid "Import Posts"
+msgstr "Importar Posts"
+
+#: includes/admin-ui.php
+msgid "Export Posts"
+msgstr "Exportar Posts"
+
+#: includes/admin-ui.php
+msgid "Security Settings"
+msgstr "Configuración de Seguridad"
+
+#: includes/admin-ui.php
+msgid "Protect your WordPress with these advanced security settings. Warning: Some options may affect site functionality."
+msgstr "Protege tu WordPress con estas configuraciones avanzadas de seguridad. Advertencia: Algunas opciones pueden afectar la funcionalidad del sitio."
+
+#: includes/admin-ui.php
+msgid "Create .htaccess in uploads directory"
+msgstr "Crear .htaccess en directorio uploads"
+
+#: includes/admin-ui.php
+msgid "Creates .htaccess file in uploads folder to block script execution"
+msgstr "Crea archivo .htaccess en carpeta uploads para bloquear ejecución de scripts"
+
+#: includes/admin-ui.php
+msgid "Create .htaccess in wp-content directory"
+msgstr "Crear .htaccess en directorio wp-content"
+
+#: includes/admin-ui.php
+msgid "Creates .htaccess file in wp-content folder for enhanced security"
+msgstr "Crea archivo .htaccess en carpeta wp-content para mayor seguridad"
+
+#: includes/admin-ui.php
+msgid "Create .htaccess in wp-includes directory"
+msgstr "Crear .htaccess en directorio wp-includes"
+
+#: includes/admin-ui.php
+msgid "Creates .htaccess file in wp-includes folder for additional protection"
+msgstr "Crea archivo .htaccess en carpeta wp-includes para protección adicional"
+
+#: includes/admin-ui.php
+msgid "Remove WordPress README file"
+msgstr "Eliminar archivo README de WordPress"
+
+#: includes/admin-ui.php
+msgid "Removes README.html file that may expose WordPress version"
+msgstr "Elimina archivo README.html que puede exponer la versión de WordPress"
+
+#: includes/admin-ui.php
+msgid "Save Security Settings"
+msgstr "Guardar Configuración de Seguridad"
+
+#: includes/broken-images.php
+msgid "Broken images"
+msgstr "Imágenes rotas"
+
+#: includes/broken-images.php
+msgid "Edit post"
+msgstr "Editar post"
+
+#: includes/broken-images.php
+msgid "Remove broken images"
+msgstr "Eliminar imágenes rotas"
+
+#: includes/find-missing-featured.php
+msgid "no featured image"
+msgstr "sin imagen destacada"
+
+#: includes/find-missing-featured.php
+msgid "Edit post"
+msgstr "Editar post"
