@@ -40,7 +40,556 @@ add_action( 'admin_init', function(){
 add_action( 'admin_enqueue_scripts', function( $hook ){
     if ( 'settings_page_facilitated-routines' !== $hook ) { return; }
     wp_register_style( 'faciro-admin', 'data:text/css,', array(), FACIRO_VERSION );
-    wp_add_inline_style( 'faciro-admin', '.nav-tab-wrapper{margin-top:20px}.fr-panel{margin-top:16px}.fr-card{background:#fff;border:1px solid #e2e4e7;padding:12px;border-radius:6px;margin-top:10px;max-width:960px}.fr-card .button{margin-right:6px}.fr-grid{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:940px){.fr-grid{grid-template-columns:1fr 1fr}}#fr-progress,#fr-clean-progress,#fr-find-progress,#fr-broken-progress,#fr-bfix-progress{display:none;width:100%;background:#f0f0f1;height:18px;border-radius:4px;overflow:hidden;margin-top:8px;border:1px solid #dcdcde}#fr-bar,#fr-clean-bar,#fr-find-bar,#fr-broken-bar,#fr-bfix-bar{height:100%;width:0%}#fr-stats,#fr-clean-stats,#fr-find-stats,#fr-broken-stats,#fr-bfix-stats{margin-top:6px;font-size:12px;color:#2c3338}#fr-actions,#fr-clean-actions,#fr-find-actions,#fr-broken-actions,#fr-bfix-actions{margin:12px 0}#fr-find-list,#fr-broken-list{max-height:360px;overflow:auto;margin-top:8px;border:1px solid #e2e4e7;background:#fff;padding:8px;display:none}#fr-broken-list li{margin-bottom:6px;display:flex;gap:8px;align-items:center;justify-content:space-between}.fr-inline-actions{display:flex;gap:6px;align-items:center}#fr-progress,#fr-clean-progress,#fr-find-progress,#fr-broken-progress,#fr-bfix-progress{display:block;width:100%;background:#f0f0f1;height:18px;border:1px solid #dcdcde;border-radius:4px;overflow:hidden;margin-top:8px;position:relative}#fr-bar,#fr-clean-bar,#fr-find-bar,#fr-broken-bar,#fr-bfix-bar{height:100%;width:0%;background:#2271b1;transition:width .25s linear}#fr-stats,#fr-clean-stats,#fr-find-stats,#fr-broken-stats,#fr-bfix-stats{margin-top:6px;font-size:12px;color:#2c3338}' );
+    wp_add_inline_style( 'faciro-admin', '
+        /* Modern Admin Layout */
+        .wrap { max-width: 1200px; margin: 0 auto; }
+        
+        /* Header Styling */
+        .wrap h1 { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            margin: 20px 0 0 0;
+            border-radius: 12px;
+            font-size: 28px;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        /* Navigation Tabs */
+        .nav-tab-wrapper {
+            margin: 30px 0 0 0;
+            border-bottom: 2px solid #e1e5e9;
+            background: #f8f9fa;
+            border-radius: 12px 12px 0 0;
+            padding: 0;
+            display: flex;
+            overflow-x: auto;
+        }
+        
+        .nav-tab {
+            background: transparent;
+            border: none;
+            padding: 16px 24px;
+            margin: 0;
+            border-radius: 0;
+            font-weight: 500;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            position: relative;
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        .nav-tab:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+        
+        .nav-tab-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white !important;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        .nav-tab-active::after {
+            content: "";
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #667eea;
+        }
+        
+        /* Panel Styling */
+        .fr-panel {
+            margin-top: 0;
+            background: white;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            border: 1px solid #e1e5e9;
+            border-top: none;
+        }
+        
+        /* Card Styling */
+        .fr-card {
+            background: white;
+            border: 1px solid #e1e5e9;
+            padding: 24px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .fr-card:hover {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .fr-card h2 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            font-size: 20px;
+            font-weight: 600;
+            border-bottom: 2px solid #f8f9fa;
+            padding-bottom: 12px;
+        }
+        
+        /* Form Styling */
+        .form-table {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .form-table th {
+            font-weight: 600;
+            color: #495057;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 6px;
+            margin-right: 16px;
+            min-width: 200px;
+        }
+        
+        .form-table td {
+            padding: 12px 16px;
+        }
+        
+        .form-table label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            color: #495057;
+            cursor: pointer;
+        }
+        
+        .form-table input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+        
+        /* Button Styling */
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .button:disabled {
+            opacity: 0.6;
+            transform: none;
+            cursor: not-allowed;
+        }
+        
+        .button-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            box-shadow: 0 2px 8px rgba(108, 117, 125, 0.3);
+        }
+        
+        .button-secondary:hover {
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4);
+        }
+        
+        /* Grid Layout */
+        .fr-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin: 20px 0;
+        }
+        
+        @media (min-width: 768px) {
+            .fr-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        @media (min-width: 1200px) {
+            .fr-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+        
+        .fr-grid label {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #e1e5e9;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .fr-grid label:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+        }
+        
+        /* Progress Bars */
+        #fr-progress, #fr-clean-progress, #fr-find-progress, #fr-broken-progress, #fr-bfix-progress {
+            display: none;
+            width: 100%;
+            background: #f8f9fa;
+            height: 24px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 16px 0;
+            border: 1px solid #e1e5e9;
+            position: relative;
+        }
+        
+        #fr-bar, #fr-clean-bar, #fr-find-bar, #fr-broken-bar, #fr-bfix-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            border-radius: 12px;
+        }
+        
+        /* Stats */
+        #fr-stats, #fr-clean-stats, #fr-find-stats, #fr-broken-stats, #fr-bfix-stats {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        /* Actions */
+        #fr-actions, #fr-clean-actions, #fr-find-actions, #fr-broken-actions, #fr-bfix-actions {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e1e5e9;
+        }
+        
+        /* Lists */
+        #fr-find-list, #fr-broken-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 16px;
+            border: 1px solid #e1e5e9;
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        #fr-broken-list li {
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border: 1px solid #e1e5e9;
+        }
+        
+        .fr-inline-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        /* Section Headers */
+        .fr-panel h2 {
+            color: #2c3e50;
+            font-size: 22px;
+            font-weight: 600;
+            margin: 30px 0 20px 0;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f8f9fa;
+        }
+        
+        .fr-panel h3 {
+            color: #495057;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 20px 0 12px 0;
+        }
+        
+        .fr-panel p {
+            color: #6c757d;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+        
+        /* Dividers */
+        hr {
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, #e1e5e9 50%, transparent 100%);
+            margin: 30px 0;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .wrap h1 {
+                font-size: 24px;
+                padding: 16px 20px;
+            }
+            
+            .fr-panel {
+                padding: 20px;
+            }
+            
+            .nav-tab {
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+            
+            .fr-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Loading Animation */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .button:disabled {
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* Notifications */
+        .fr-notification {
+            position: fixed;
+            top: 32px;
+            right: 20px;
+            background: white;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 16px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 999999;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            max-width: 400px;
+            font-weight: 500;
+        }
+        
+        .fr-notification.show {
+            transform: translateX(0);
+        }
+        
+        .fr-notification-success {
+            border-left: 4px solid #28a745;
+            background: #f8fff9;
+        }
+        
+        .fr-notification-error {
+            border-left: 4px solid #dc3545;
+            background: #fff8f8;
+        }
+        
+        .fr-notification-info {
+            border-left: 4px solid #17a2b8;
+            background: #f8fcff;
+        }
+        
+        /* Enhanced Stats */
+        .fr-stats-item {
+            display: inline-block;
+            margin-right: 8px;
+            padding: 2px 6px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .fr-completed {
+            color: #28a745;
+            font-weight: 600;
+        }
+        
+        .fr-no-items {
+            color: #17a2b8;
+            font-weight: 600;
+        }
+        
+        .fr-preparing {
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        /* List Items */
+        .fr-list-item {
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Loading Button Animation */
+        .button.loading {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .button.loading::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        /* Card Hover Effects */
+        .fr-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .fr-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.05), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .fr-card:hover::before {
+            left: 100%;
+        }
+        
+        /* Progress Bar Enhancements */
+        #fr-progress, #fr-clean-progress, #fr-find-progress, #fr-broken-progress, #fr-bfix-progress {
+            position: relative;
+            overflow: visible;
+        }
+        
+        #fr-bar, #fr-clean-bar, #fr-find-bar, #fr-broken-bar, #fr-bfix-bar {
+            position: relative;
+        }
+        
+        #fr-bar::after, #fr-clean-bar::after, #fr-find-bar::after, #fr-broken-bar::after, #fr-bfix-bar::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: progressShimmer 2s infinite;
+        }
+        
+        @keyframes progressShimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* Button States */
+        .fr-fixed {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+            color: white !important;
+        }
+        
+        .fr-error {
+            background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%) !important;
+            color: white !important;
+        }
+        
+        /* Enhanced Form Styling */
+        .form-table label div {
+            flex: 1;
+        }
+        
+        .form-table label strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #2c3e50;
+        }
+        
+        .form-table label small {
+            color: #6c757d;
+            line-height: 1.4;
+        }
+        
+        /* Improved Grid Layout */
+        .fr-grid label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: white;
+        }
+        
+        .fr-grid label:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .fr-grid label input[type="checkbox"] {
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        
+        /* Success Message Styling */
+        .fr-completed, .fr-no-items {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        .fr-completed {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+        
+        .fr-no-items {
+            background: rgba(23, 162, 184, 0.1);
+            color: #17a2b8;
+        }
+    ' );
     wp_enqueue_style( 'faciro-admin' );
     wp_enqueue_script( 'jquery' );
     wp_register_script( 'faciro-admin', FACIRO_URL . 'includes/ui.js', array('jquery'), FACIRO_VERSION, true );
@@ -64,118 +613,217 @@ add_action( 'admin_enqueue_scripts', function( $hook ){
 function faciro_render_settings_page(){
     if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
     <div class="wrap">
-        <h1>Facilitated Routines</h1>
-        <h2 class="nav-tab-wrapper">
-            <a href="#" class="nav-tab nav-tab-active" data-fr-tab="images"><?php echo esc_html__( 'Images', 'facilitated-routines' ); ?></a>
-            <a href="#" class="nav-tab" data-fr-tab="wordpress"><?php echo esc_html__( 'WordPress', 'facilitated-routines' ); ?></a>
-            <a href="#" class="nav-tab" data-fr-tab="security"><?php echo esc_html__( 'Security', 'facilitated-routines' ); ?></a>
-        </h2>
+        <h1>
+            <span style="display: inline-block; margin-right: 12px;">🚀</span>
+            Facilitated Routines
+            <span style="display: block; font-size: 16px; font-weight: 400; margin-top: 8px; opacity: 0.9;">
+                Automatize tarefas repetitivas e otimize seu WordPress
+            </span>
+        </h1>
+        <div class="nav-tab-wrapper">
+            <a href="#" class="nav-tab nav-tab-active" data-fr-tab="images">
+                <span style="margin-right: 8px;">🖼️</span>
+                <?php echo esc_html__( 'Images', 'facilitated-routines' ); ?>
+            </a>
+            <a href="#" class="nav-tab" data-fr-tab="wordpress">
+                <span style="margin-right: 8px;">⚙️</span>
+                <?php echo esc_html__( 'WordPress', 'facilitated-routines' ); ?>
+            </a>
+            <a href="#" class="nav-tab" data-fr-tab="security">
+                <span style="margin-right: 8px;">🔒</span>
+                <?php echo esc_html__( 'Security', 'facilitated-routines' ); ?>
+            </a>
+        </div>
         <div class="fr-panel fr-panel-images">
+            <div class="fr-card">
+                <h2>📸 Configurações de Imagens</h2>
+                <p>Configure como o plugin gerencia suas imagens para melhor performance e SEO.</p>
             <form method="post" action="options.php">
                 <?php settings_fields( 'faciro_settings' ); ?>
-                <table class="form-table" role="presentation"><tbody>
-                    <tr><th><?php esc_html_e('Imagens SEO friendly','facilitated-routines'); ?></th><td><label><input type="hidden" name="faciro_rename_on_upload" value="0"><input type="checkbox" name="faciro_rename_on_upload" value="1" <?php checked(1,(int)get_option('faciro_rename_on_upload',1)); ?> /> <?php esc_html_e('Renomeia o arquivo da imagem para o slug do título do post.','facilitated-routines'); ?></label></td></tr>
-                    <tr><th><?php esc_html_e('Gera todas as thumbnails sob demanda','facilitated-routines'); ?></th><td><label><input type="hidden" name="faciro_create_thumbs" value="0"><input type="checkbox" name="faciro_create_thumbs" value="1" <?php checked(1,(int)get_option('faciro_create_thumbs',1)); ?> /> <?php esc_html_e('Gera todos os tamanhos quando necessário pelo site.','facilitated-routines'); ?></label></td></tr>
-                    <tr><th><?php esc_html_e('Otimiza todas as imagens sob demanda','facilitated-routines'); ?></th><td><label><input type="hidden" name="faciro_enable_optimize" value="0"><input type="checkbox" name="faciro_enable_optimize" value="1" <?php checked(1,(int)get_option('faciro_enable_optimize',1)); ?> /> <?php esc_html_e('Ativa o módulo incluído para otimização quando solicitado.','facilitated-routines'); ?></label></td></tr>
-                    <tr><th><?php esc_html_e('Criar versão .webp para original e tamanhos quando possível.','facilitated-routines'); ?></th><td><label><input type="hidden" name="faciro_enable_webp" value="0"><input type="checkbox" name="faciro_enable_webp" value="1" <?php checked(1,(int)get_option('faciro_enable_webp',1)); ?> /> <?php esc_html_e('Gera arquivos WebP a partir de JPG e PNG sempre que possível.','facilitated-routines'); ?></label></td></tr>
-                </tbody></table>
-                <?php submit_button( esc_html__( 'Save changes', 'facilitated-routines' ) ); ?>
+                    <div class="fr-grid">
+                        <label>
+                            <input type="hidden" name="faciro_rename_on_upload" value="0">
+                            <input type="checkbox" name="faciro_rename_on_upload" value="1" <?php checked(1,(int)get_option('faciro_rename_on_upload',1)); ?> />
+                            <div>
+                                <strong><?php esc_html_e('Imagens SEO friendly','facilitated-routines'); ?></strong>
+                                <br><small><?php esc_html_e('Renomeia o arquivo da imagem para o slug do título do post.','facilitated-routines'); ?></small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_create_thumbs" value="0">
+                            <input type="checkbox" name="faciro_create_thumbs" value="1" <?php checked(1,(int)get_option('faciro_create_thumbs',1)); ?> />
+                            <div>
+                                <strong><?php esc_html_e('Gera todas as thumbnails sob demanda','facilitated-routines'); ?></strong>
+                                <br><small><?php esc_html_e('Gera todos os tamanhos quando necessário pelo site.','facilitated-routines'); ?></small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_enable_optimize" value="0">
+                            <input type="checkbox" name="faciro_enable_optimize" value="1" <?php checked(1,(int)get_option('faciro_enable_optimize',1)); ?> />
+                            <div>
+                                <strong><?php esc_html_e('Otimiza todas as imagens sob demanda','facilitated-routines'); ?></strong>
+                                <br><small><?php esc_html_e('Ativa o módulo incluído para otimização quando solicitado.','facilitated-routines'); ?></small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_enable_webp" value="0">
+                            <input type="checkbox" name="faciro_enable_webp" value="1" <?php checked(1,(int)get_option('faciro_enable_webp',1)); ?> />
+                            <div>
+                                <strong><?php esc_html_e('Criar versão .webp para original e tamanhos quando possível.','facilitated-routines'); ?></strong>
+                                <br><small><?php esc_html_e('Gera arquivos WebP a partir de JPG e PNG sempre que possível.','facilitated-routines'); ?></small>
+                            </div>
+                        </label>
+                    </div>
+                    <?php submit_button( esc_html__( '💾 Salvar Configurações', 'facilitated-routines' ) ); ?>
             </form>
-            <hr />
-            <h2><?php echo esc_html__( 'Bulk rename', 'facilitated-routines' ); ?></h2>
-            <p><?php echo esc_html__( 'Renames the featured image files of all posts to the slug of each post title, with progress.', 'facilitated-routines' ); ?></p>
+            </div>
+            <div class="fr-card">
+                <h2>🔄 Renomeação em Massa</h2>
+                <p>Renomeia os arquivos de imagens destacadas de todos os posts para o slug do título de cada post, com progresso.</p>
             <div id="fr-actions">
-                <button id="fr-run" class="button button-secondary"><?php echo esc_html__( 'Bulk rename', 'facilitated-routines' ); ?></button>
+                    <button id="fr-run" class="button button-secondary">🚀 <?php echo esc_html__( 'Iniciar Renomeação', 'facilitated-routines' ); ?></button>
                 <div id="fr-progress"><div id="fr-bar"></div></div>
                 <div id="fr-stats"></div>
+                </div>
             </div>
-            <hr />
-            <h2><?php echo esc_html__( 'Clean unused media', 'facilitated-routines' ); ?></h2>
-            <p><?php echo esc_html__( 'Removes image attachments not used in post and page content and not set as featured.', 'facilitated-routines' ); ?></p>
+            
+            <div class="fr-card">
+                <h2>🧹 Limpeza de Mídia Não Utilizada</h2>
+                <p>Remove anexos de imagem não utilizados no conteúdo de posts e páginas e não definidos como destacados.</p>
             <div id="fr-clean-actions">
-                <button id="fr-clean-run" class="button button-secondary"><?php echo esc_html__( 'Clean unused media', 'facilitated-routines' ); ?></button>
+                    <button id="fr-clean-run" class="button button-secondary">🗑️ <?php echo esc_html__( 'Limpar Mídia', 'facilitated-routines' ); ?></button>
                 <div id="fr-clean-progress"><div id="fr-clean-bar"></div></div>
                 <div id="fr-clean-stats"></div>
+                </div>
             </div>
-            <hr />
-            <h2><?php echo esc_html__( 'Find posts without featured image', 'facilitated-routines' ); ?></h2>
-            <p><?php echo esc_html__( 'List posts without featured images with progress.', 'facilitated-routines' ); ?></p>
+            
+            <div class="fr-card">
+                <h2>🔍 Encontrar Posts sem Imagem Destacada</h2>
+                <p>Lista posts sem imagens destacadas com progresso.</p>
             <div id="fr-find-actions">
-                <button id="fr-find-run" class="button button-secondary"><?php echo esc_html__( 'Run', 'facilitated-routines' ); ?></button>
+                    <button id="fr-find-run" class="button button-secondary">🔎 <?php echo esc_html__( 'Buscar Posts', 'facilitated-routines' ); ?></button>
                 <div id="fr-find-progress"><div id="fr-find-bar"></div></div>
                 <div id="fr-find-stats"></div>
-                <h3 style="margin-top:12px; display:none;"><?php echo esc_html__( 'Results', 'facilitated-routines' ); ?></h3>
+                    <h3 style="margin-top:12px; display:none;"><?php echo esc_html__( 'Resultados', 'facilitated-routines' ); ?></h3>
                 <ol id="fr-find-list"></ol>
+                </div>
             </div>
-            <hr />
-            <h2><?php echo esc_html__( 'Find broken images', 'facilitated-routines' ); ?></h2>
-            <p><?php echo esc_html__( 'Search for missing images in post content and featured images, with progress.', 'facilitated-routines' ); ?></p>
+            
+            <div class="fr-card">
+                <h2>🖼️ Encontrar Imagens Quebradas</h2>
+                <p>Busca por imagens ausentes no conteúdo de posts e imagens destacadas, com progresso.</p>
             <div id="fr-broken-actions">
-                <button id="fr-broken-run" class="button button-secondary"><?php echo esc_html__( 'Run', 'facilitated-routines' ); ?></button>
+                    <button id="fr-broken-run" class="button button-secondary">🔍 <?php echo esc_html__( 'Buscar Imagens Quebradas', 'facilitated-routines' ); ?></button>
                 <div id="fr-broken-progress"><div id="fr-broken-bar"></div></div>
                 <div id="fr-broken-stats"></div>
-                <h3 style="margin-top:12px; display:none;"><?php echo esc_html__( 'Results', 'facilitated-routines' ); ?></h3>
+                    <h3 style="margin-top:12px; display:none;"><?php echo esc_html__( 'Resultados', 'facilitated-routines' ); ?></h3>
                 <ol id="fr-broken-list"></ol>
                 <div id="fr-bfix-actions" style="margin-top:12px;">
-                    <button id="fr-bfix-run" class="button button-primary"><?php echo esc_html__( 'Remove all broken images', 'facilitated-routines' ); ?></button>
+                        <button id="fr-bfix-run" class="button button-primary">🔧 <?php echo esc_html__( 'Remover Todas as Imagens Quebradas', 'facilitated-routines' ); ?></button>
                     <div id="fr-bfix-progress"><div id="fr-bfix-bar"></div></div>
                     <div id="fr-bfix-stats"></div>
+                    </div>
                 </div>
             </div>
         </div>
         <div class="fr-panel fr-panel-wordpress" style="display:none;">
             <div class="fr-card">
-                <h2 style="margin:0 0 8px 0;"><?php echo esc_html__( 'Performance and security', 'facilitated-routines' ); ?></h2>
+                <h2>⚡ Performance e Segurança</h2>
+                <p>Otimize a performance e segurança do seu WordPress com essas configurações avançadas.</p>
                 <form method="post" action="options.php">
                     <?php settings_fields( 'faciro_settings_wp' ); ?>
                     <div class="fr-grid">
                         <?php
                         $opts = array(
-                            'faciro_hide_wp_version' => __( 'Hide WordPress version', 'facilitated-routines' ),
-                            'faciro_disable_heartbeat' => __( 'Disable Heartbeat', 'facilitated-routines' ),
-                            'faciro_disable_dashicons_front' => __( 'Disable Dashicons on the front end', 'facilitated-routines' ),
-                            'faciro_remove_shortlink' => __( 'Remove Shortlink', 'facilitated-routines' ),
-                            'faciro_disable_embed' => __( 'Disable Embed', 'facilitated-routines' ),
-                            'faciro_disable_xmlrpc' => __( 'Disable XML-RPC', 'facilitated-routines' ),
-                            'faciro_remove_rsd' => __( 'Remove RSD links', 'facilitated-routines' ),
-                            'faciro_remove_fse_global_styles' => __( 'Remove FSE Global Styles', 'facilitated-routines' ),
-                            'faciro_remove_emojis' => __( 'Remove emoticon scripts', 'facilitated-routines' ),
-                            'faciro_remove_header_info' => __( 'Header cleanup', 'facilitated-routines' ),
-                            'faciro_strip_version_assets' => __( 'Strip version from assets', 'facilitated-routines' ),
-                            'faciro_hide_login_errors' => __( 'Hide login errors', 'facilitated-routines' ),
-                            'faciro_disable_feeds' => __( 'Disable all RSS and Atom feeds', 'facilitated-routines' ),
-                            'faciro_hide_admin_bar' => __( 'Hide admin bar on the front end', 'facilitated-routines' ),
-                            'faciro_prevent_multisite_signup' => __( 'Prevent multisite signup page', 'facilitated-routines' ),
-                            'faciro_remove_x_pingback' => __( 'Remove X-Pingback header', 'facilitated-routines' ),
-                            'faciro_disable_rankmath_sitemap_cache' => __( 'Disable Rank Math sitemap cache', 'facilitated-routines' ),
+                            'faciro_hide_wp_version' => array( 'Hide WordPress version', 'Oculta a versão do WordPress do código fonte' ),
+                            'faciro_disable_heartbeat' => array( 'Disable Heartbeat', 'Desabilita o Heartbeat para reduzir requisições AJAX' ),
+                            'faciro_disable_dashicons_front' => array( 'Disable Dashicons on the front end', 'Remove Dashicons do frontend para melhor performance' ),
+                            'faciro_remove_shortlink' => array( 'Remove Shortlink', 'Remove links de encurtamento do WordPress' ),
+                            'faciro_disable_embed' => array( 'Disable Embed', 'Desabilita funcionalidade de embed do WordPress' ),
+                            'faciro_disable_xmlrpc' => array( 'Disable XML-RPC', 'Desabilita XML-RPC para maior segurança' ),
+                            'faciro_remove_rsd' => array( 'Remove RSD links', 'Remove links RSD (Really Simple Discovery)' ),
+                            'faciro_remove_fse_global_styles' => array( 'Remove FSE Global Styles', 'Remove estilos globais do Full Site Editing' ),
+                            'faciro_remove_emojis' => array( 'Remove emoticon scripts', 'Remove scripts de emojis do WordPress' ),
+                            'faciro_remove_header_info' => array( 'Header cleanup', 'Limpa informações desnecessárias do cabeçalho' ),
+                            'faciro_strip_version_assets' => array( 'Strip version from assets', 'Remove versão dos arquivos CSS e JS' ),
+                            'faciro_hide_login_errors' => array( 'Hide login errors', 'Oculta erros de login para maior segurança' ),
+                            'faciro_disable_feeds' => array( 'Disable all RSS and Atom feeds', 'Desabilita todos os feeds RSS e Atom' ),
+                            'faciro_hide_admin_bar' => array( 'Hide admin bar on the front end', 'Oculta a barra de admin no frontend' ),
+                            'faciro_prevent_multisite_signup' => array( 'Prevent multisite signup page', 'Previne página de cadastro em multisite' ),
+                            'faciro_remove_x_pingback' => array( 'Remove X-Pingback header', 'Remove cabeçalho X-Pingback' ),
+                            'faciro_disable_rankmath_sitemap_cache' => array( 'Disable Rank Math sitemap cache', 'Desabilita cache do sitemap do Rank Math' ),
                         );
-                        foreach ( $opts as $k => $label ) {
-                            echo '<label><input type="hidden" name="'.esc_attr($k).'" value="0"><input type="checkbox" name="'.esc_attr($k).'" value="1" '.checked(1,(int)get_option($k,1),false).' /> '.esc_html($label).'</label>';
+                        foreach ( $opts as $k => $data ) {
+                            $label = is_array($data) ? $data[0] : $data;
+                            $description = is_array($data) ? $data[1] : '';
+                            echo '<label>';
+                            echo '<input type="hidden" name="'.esc_attr($k).'" value="0">';
+                            echo '<input type="checkbox" name="'.esc_attr($k).'" value="1" '.checked(1,(int)get_option($k,1),false).' />';
+                            echo '<div>';
+                            echo '<strong>'.esc_html($label).'</strong>';
+                            if($description) echo '<br><small>'.esc_html($description).'</small>';
+                            echo '</div>';
+                            echo '</label>';
                         }
                         ?>
                     </div>
-                    <?php submit_button( esc_html__( 'Save changes', 'facilitated-routines' ) ); ?>
+                    <?php submit_button( esc_html__( '💾 Salvar Configurações', 'facilitated-routines' ) ); ?>
                 </form>
             </div>
             <div class="fr-card">
-                <h2 style="margin:0 0 8px 0;"><?php echo esc_html__( 'Import and Export', 'facilitated-routines' ); ?></h2>
-                <p><?php echo esc_html__( 'Use the native WordPress tools to import or export posts.', 'facilitated-routines' ); ?></p>
-                <a class="button button-secondary" href="<?php echo esc_url( admin_url('import.php') ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'Import posts', 'facilitated-routines' ); ?></a>
-                <a class="button button-secondary" href="<?php echo esc_url( admin_url('export.php') ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'Export posts', 'facilitated-routines' ); ?></a>
+                <h2>📥 Importar e Exportar</h2>
+                <p>Use as ferramentas nativas do WordPress para importar ou exportar posts.</p>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <a class="button button-secondary" href="<?php echo esc_url( admin_url('import.php') ); ?>" target="_blank" rel="noopener">
+                        📥 <?php echo esc_html__( 'Importar Posts', 'facilitated-routines' ); ?>
+                    </a>
+                    <a class="button button-secondary" href="<?php echo esc_url( admin_url('export.php') ); ?>" target="_blank" rel="noopener">
+                        📤 <?php echo esc_html__( 'Exportar Posts', 'facilitated-routines' ); ?>
+                    </a>
+                </div>
             </div>
         </div>
         <div class="fr-panel fr-panel-security" style="display:none;">
             <div class="fr-card">
-                <h2 style="margin:0 0 8px 0;"><?php echo esc_html__( 'Security', 'facilitated-routines' ); ?></h2>
+                <h2>🔒 Configurações de Segurança</h2>
+                <p>Proteja seu WordPress com essas configurações avançadas de segurança. <strong>Atenção:</strong> Algumas opções podem afetar a funcionalidade do site.</p>
                 <form method="post" action="options.php">
                     <?php settings_fields( 'faciro_settings_sec' ); ?>
                     <div class="fr-grid">
-                        <label><input type="hidden" name="faciro_sec_uploads_htaccess" value="0"><input type="checkbox" name="faciro_sec_uploads_htaccess" value="1" <?php checked(1,(int)get_option('faciro_sec_uploads_htaccess',0)); ?> /> <?php echo esc_html__( 'Create .htaccess in uploads directory', 'facilitated-routines' ); ?></label>
-                        <label><input type="hidden" name="faciro_sec_wpcontent_htaccess" value="0"><input type="checkbox" name="faciro_sec_wpcontent_htaccess" value="1" <?php checked(1,(int)get_option('faciro_sec_wpcontent_htaccess',0)); ?> /> <?php echo esc_html__( 'Create .htaccess in wp-content directory', 'facilitated-routines' ); ?></label>
-                        <label><input type="hidden" name="faciro_sec_wpincludes_htaccess" value="0"><input type="checkbox" name="faciro_sec_wpincludes_htaccess" value="1" <?php checked(1,(int)get_option('faciro_sec_wpincludes_htaccess',0)); ?> /> <?php echo esc_html__( 'Create .htaccess in wp-includes directory', 'facilitated-routines' ); ?></label>
-                        <label><input type="hidden" name="faciro_sec_remove_readme" value="0"><input type="checkbox" name="faciro_sec_remove_readme" value="1" <?php checked(1,(int)get_option('faciro_sec_remove_readme',0)); ?> /> <?php echo esc_html__( 'Remove WordPress README file', 'facilitated-routines' ); ?></label>
+                        <label>
+                            <input type="hidden" name="faciro_sec_uploads_htaccess" value="0">
+                            <input type="checkbox" name="faciro_sec_uploads_htaccess" value="1" <?php checked(1,(int)get_option('faciro_sec_uploads_htaccess',0)); ?> />
+                            <div>
+                                <strong><?php echo esc_html__( 'Create .htaccess in uploads directory', 'facilitated-routines' ); ?></strong>
+                                <br><small>Cria arquivo .htaccess na pasta uploads para bloquear execução de scripts</small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_sec_wpcontent_htaccess" value="0">
+                            <input type="checkbox" name="faciro_sec_wpcontent_htaccess" value="1" <?php checked(1,(int)get_option('faciro_sec_wpcontent_htaccess',0)); ?> />
+                            <div>
+                                <strong><?php echo esc_html__( 'Create .htaccess in wp-content directory', 'facilitated-routines' ); ?></strong>
+                                <br><small>Cria arquivo .htaccess na pasta wp-content para maior segurança</small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_sec_wpincludes_htaccess" value="0">
+                            <input type="checkbox" name="faciro_sec_wpincludes_htaccess" value="1" <?php checked(1,(int)get_option('faciro_sec_wpincludes_htaccess',0)); ?> />
+                            <div>
+                                <strong><?php echo esc_html__( 'Create .htaccess in wp-includes directory', 'facilitated-routines' ); ?></strong>
+                                <br><small>Cria arquivo .htaccess na pasta wp-includes para proteção adicional</small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_sec_remove_readme" value="0">
+                            <input type="checkbox" name="faciro_sec_remove_readme" value="1" <?php checked(1,(int)get_option('faciro_sec_remove_readme',0)); ?> />
+                            <div>
+                                <strong><?php echo esc_html__( 'Remove WordPress README file', 'facilitated-routines' ); ?></strong>
+                                <br><small>Remove arquivo README.html que pode expor a versão do WordPress</small>
+                            </div>
+                        </label>
                     </div>
-                    <?php submit_button( esc_html__( 'Save changes', 'facilitated-routines' ) ); ?>
+                    <?php submit_button( esc_html__( '💾 Salvar Configurações de Segurança', 'facilitated-routines' ) ); ?>
                 </form>
             </div>
         </div>
