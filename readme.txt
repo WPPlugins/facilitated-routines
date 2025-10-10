@@ -3,7 +3,7 @@ Tested up to: 6.8
 Contributors: lucasferrazseo
 Tags: images, media, webp, cleanup, security
 Requires at least: 6.8
-Stable tag: 2.6.32
+Stable tag: 2.6.33
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
