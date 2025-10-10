@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Facilitated Routines
  * Description: Optimizes images on demand and generates webp files to improve SEO. Security tweaks, media cleanup, and more.
- * Version:     2.6.31
+ * Version:     2.6.32
  * Author:      Lucas Ferraz SEO
  * Author URI:  https://lucasferrazseo.com
  * Requires at least: 6.8
@@ -15,10 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 define( 'FACIRO_MIN_WP',  '6.8' );
 define( 'FACIRO_MIN_PHP', '8.0' );
-define( 'FACIRO_VERSION', '2.6.31' );
+define( 'FACIRO_VERSION', '2.6.32' );
 define( 'FACIRO_FILE', __FILE__ );
 define( 'FACIRO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FACIRO_URL', plugin_dir_url( __FILE__ ) );
+
 
 function faciro_requirements_met() {
     global $wp_version;
@@ -30,8 +31,13 @@ function faciro_activation_check() {
     if ( ! faciro_requirements_met() ) {
         if ( function_exists( 'deactivate_plugins' ) ) { deactivate_plugins( plugin_basename( __FILE__ ) ); }
         wp_die(
-            '<h1>Requirements not met</h1><p>WordPress ' . esc_html( FACIRO_MIN_WP ) . ' and PHP ' . esc_html( FACIRO_MIN_PHP ) . ' required.</p>',
-            'Requirements not met',
+            '<h1>' . esc_html__( 'Requirements not met', 'facilitated-routines' ) . '</h1><p>' . sprintf(
+                /* translators: %1$s: WordPress version, %2$s: PHP version */
+                esc_html__( 'WordPress %1$s and PHP %2$s required.', 'facilitated-routines' ),
+                esc_html( FACIRO_MIN_WP ),
+                esc_html( FACIRO_MIN_PHP )
+            ) . '</p>',
+            esc_html__( 'Requirements not met', 'facilitated-routines' ),
             array( 'back_link' => true )
         );
     }
@@ -48,6 +54,7 @@ function faciro_activation_check() {
         'includes/wp-tweaks.php',
         'includes/wp-hardening.php',
         'includes/security.php',
+        'includes/sitemap.php',
         'includes/ui.js',
     );
     $missing = array();
@@ -57,20 +64,18 @@ function faciro_activation_check() {
     if ( $missing ) {
         if ( function_exists( 'deactivate_plugins' ) ) { deactivate_plugins( plugin_basename( __FILE__ ) ); }
         wp_die(
-            '<h1>Missing files</h1><p>The modules below were not found and activation was interrupted:</p><pre>' . esc_html( implode( "\n", $missing ) ) . '</pre><p>Please resend the complete plugin.</p>',
-            'Missing files',
+            '<h1>' . esc_html__( 'Missing files', 'facilitated-routines' ) . '</h1><p>' . esc_html__( 'The modules below were not found and activation was interrupted:', 'facilitated-routines' ) . '</p><pre>' . esc_html( implode( "\n", $missing ) ) . '</pre><p>' . esc_html__( 'Please resend the complete plugin.', 'facilitated-routines' ) . '</p>',
+            esc_html__( 'Missing files', 'facilitated-routines' ),
             array( 'back_link' => true )
         );
     }
+    
+    // Flush rewrite rules na ativação do plugin
+    flush_rewrite_rules();
 }
 register_activation_hook( __FILE__, 'faciro_activation_check' );
 
 if ( ! faciro_requirements_met() ) { return; }
-
-// Load plugin textdomain
-add_action( 'init', function() {
-    load_plugin_textdomain( 'facilitated-routines', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-});
 
 // Register script translations for JavaScript
 add_action( 'admin_enqueue_scripts', function() {
@@ -87,7 +92,7 @@ add_action( 'admin_notices', function(){
     $list = get_transient( 'faciro_module_errors' );
     if ( empty( $list ) || ! is_admin() ) { return; }
     delete_transient( 'faciro_module_errors' );
-    echo '<div class="notice notice-error"><p><strong>Facilitated Routines</strong>: problems loading modules:</p><ul style="margin-left:20px;">';
+    echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'Facilitated Routines', 'facilitated-routines' ) . '</strong>: ' . esc_html__( 'problems loading modules:', 'facilitated-routines' ) . '</p><ul style="margin-left:20px;">';
     foreach ( $list as $m ) { echo '<li>' . esc_html( $m ) . '</li>'; }
     echo '</ul></div>';
 } );
@@ -106,6 +111,9 @@ faciro_option_default( 'faciro_rename_on_upload', 1 );
 faciro_option_default( 'faciro_create_thumbs', 1 );
 faciro_option_default( 'faciro_enable_optimize', 1 );
 faciro_option_default( 'faciro_enable_webp', 1 );
+faciro_option_default( 'faciro_fill_image_title', 1 );
+faciro_option_default( 'faciro_fill_image_description', 1 );
+faciro_option_default( 'faciro_fill_image_caption', 1 );
 faciro_option_default( 'faciro_hide_wp_version', 1 );
 faciro_option_default( 'faciro_disable_heartbeat', 1 );
 faciro_option_default( 'faciro_disable_dashicons_front', 1 );
@@ -141,6 +149,7 @@ add_action( 'plugins_loaded', function(){
     faciro_safe_include( 'includes/wp-tweaks.php', 'WordPress tweaks' );
     faciro_safe_include( 'includes/wp-hardening.php', 'WordPress hardening' );
     faciro_safe_include( 'includes/security.php', 'Security' );
+    faciro_safe_include( 'includes/sitemap.php', 'Sitemap' );
 }, 12 );
 
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function( $links ){

@@ -316,6 +316,90 @@ msgstr "Eliminar archivo README de WordPress"
 msgid "Removes README.html file that may expose WordPress version"
 msgstr "Elimina archivo README.html que puede exponer la versión de WordPress"
 
+#: facilitated-routines.php
+msgid "Requirements not met"
+msgstr "Requisitos no cumplidos"
+
+#: facilitated-routines.php
+msgid "WordPress %1$s and PHP %2$s required."
+msgstr "WordPress %1$s y PHP %2$s requeridos."
+
+#: facilitated-routines.php
+msgid "Missing files"
+msgstr "Archivos faltantes"
+
+#: facilitated-routines.php
+msgid "The modules below were not found and activation was interrupted:"
+msgstr "Los módulos siguientes no se encontraron y la activación fue interrumpida:"
+
+#: facilitated-routines.php
+msgid "Please resend the complete plugin."
+msgstr "Por favor, reenvíe el plugin completo."
+
+#: facilitated-routines.php
+msgid "problems loading modules:"
+msgstr "problemas cargando módulos:"
+
+#: includes/sitemap.php
+msgid "Unauthorized"
+msgstr "No autorizado"
+
+#: includes/sitemap.php
+msgid "Rewrite rules flushed successfully"
+msgstr "Reglas de reescritura actualizadas exitosamente"
+
+#: includes/sitemap.php
+msgid "Sitemap:"
+msgstr "Sitemap:"
+
+#: includes/sitemap.php
+msgid "As rewrite rules não estão ativas ou não foram salvas."
+msgstr "Las reglas de reescritura no están activas o no fueron guardadas."
+
+#: includes/sitemap.php
+msgid "Recomendamos que você"
+msgstr "Recomendamos que usted"
+
+#: includes/sitemap.php
+msgid "Salvar Links Permanentes"
+msgstr "Guardar Enlaces Permanentes"
+
+#: includes/sitemap.php
+msgid "ou"
+msgstr "o"
+
+#: includes/sitemap.php
+msgid "Forçar Flush via AJAX"
+msgstr "Forzar Flush vía AJAX"
+
+#: includes/sitemap.php
+msgid "Sitemap not found"
+msgstr "Sitemap no encontrado"
+
+#: includes/admin-ui.php
+msgid "Fill image title"
+msgstr "Llenar título de imagen"
+
+#: includes/admin-ui.php
+msgid "Automatically fills the image title field with the post title when renaming images."
+msgstr "Llena automáticamente el campo título de imagen con el título del post al renombrar imágenes."
+
+#: includes/admin-ui.php
+msgid "Fill image description"
+msgstr "Llenar descripción de imagen"
+
+#: includes/admin-ui.php
+msgid "Automatically fills the image description field with the post excerpt or content."
+msgstr "Llena automáticamente el campo descripción de imagen con el resumen o contenido del post."
+
+#: includes/admin-ui.php
+msgid "Fill image caption"
+msgstr "Llenar leyenda de imagen"
+
+#: includes/admin-ui.php
+msgid "Automatically fills the image caption field with the post excerpt."
+msgstr "Llena automáticamente el campo leyenda de imagen con el resumen del post."
+
 #: includes/admin-ui.php
 msgid "Save Security Settings"
 msgstr "Guardar Configuración de Seguridad"

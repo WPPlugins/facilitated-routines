@@ -162,4 +162,267 @@ jQuery(function($){
             }, 2000);
         });
     });
+    
+    // Sitemap generation functionality
+    $('#faciro-generate-sitemaps').on('click', function(e) {
+        e.preventDefault();
+        const $btn = $(this);
+        const $status = $('#faciro-sitemap-status');
+        
+        if ($btn.prop('disabled')) {
+            return;
+        }
+        
+        $btn.prop('disabled', true);
+        addLoadingAnimation($btn);
+        $status.html('<span class="fr-preparing">⏳ Regenerando sitemaps...</span>').show();
+        
+        $.post(FACIROI18N.ajaxUrl, {
+            action: 'faciro_generate_sitemaps',
+            _ajax_nonce: FACIROI18N.nonceGenerateSitemaps
+        })
+        .done(function(resp) {
+            if (resp && resp.success) {
+                $status.html('<span class="fr-completed">✅ Sitemaps regenerados com sucesso!</span>');
+                showNotification('Sitemaps regenerados com sucesso!', 'success');
+            } else {
+                $status.html('<span class="fr-error">❌ Erro: ' + (resp.data?.message || 'Erro desconhecido') + '</span>');
+                showNotification('Erro ao regenerar sitemaps: ' + (resp.data?.message || 'Erro desconhecido'), 'error');
+            }
+        })
+        .fail(function() {
+            $status.html('<span class="fr-error">❌ Erro de conexão</span>');
+            showNotification('Erro de conexão ao gerar sitemaps.', 'error');
+        })
+        .always(function() {
+            removeLoadingAnimation($btn);
+            $btn.prop('disabled', false);
+        });
+    });
+    
+    // Debug sitemaps functionality
+    $('#faciro-debug-sitemaps').on('click', function(e) {
+        e.preventDefault();
+        const $btn = $(this);
+        const $debugInfo = $('#faciro-debug-info');
+        
+        if ($btn.prop('disabled')) {
+            return;
+        }
+        
+        $btn.prop('disabled', true);
+        $btn.html('⏳ Debugging...');
+        
+        $.post(FACIROI18N.ajaxUrl, {
+            action: 'faciro_debug_sitemaps'
+        })
+        .done(function(resp) {
+            if (resp && resp.success) {
+                $debugInfo.html('<pre>' + JSON.stringify(resp.data, null, 2) + '</pre>').show();
+                showNotification('Debug information loaded!', 'success');
+            } else {
+                $debugInfo.html('<p style="color: red;">Error loading debug information</p>').show();
+                showNotification('Error loading debug information', 'error');
+            }
+        })
+        .fail(function() {
+            $debugInfo.html('<p style="color: red;">Connection error</p>').show();
+            showNotification('Connection error', 'error');
+        })
+        .always(function() {
+            $btn.html('Debug Sitemaps');
+            $btn.prop('disabled', false);
+        });
+    });
+    
+    // Flush rewrite rules functionality
+    $('#faciro-flush-rules').on('click', function(e) {
+        e.preventDefault();
+        const $btn = $(this);
+        
+        if ($btn.prop('disabled')) {
+            return;
+        }
+        
+        $btn.prop('disabled', true);
+        $btn.html('⏳ Flushing...');
+        
+        $.post(FACIROI18N.ajaxUrl, {
+            action: 'faciro_flush_rewrite_rules'
+        })
+        .done(function(resp) {
+            if (resp && resp.success) {
+                showNotification('Rewrite rules flushed successfully!', 'success');
+            } else {
+                showNotification('Error flushing rewrite rules: ' + (resp.data?.message || 'Unknown error'), 'error');
+            }
+        })
+        .fail(function() {
+            showNotification('Connection error', 'error');
+        })
+        .always(function() {
+            $btn.html('Flush Rewrite Rules');
+            $btn.prop('disabled', false);
+        });
+    });
+    
+    // Test URLs functionality
+    $('#faciro-test-urls').on('click', function(e) {
+        e.preventDefault();
+        const $btn = $(this);
+        
+        if ($btn.prop('disabled')) {
+            return;
+        }
+        
+        $btn.prop('disabled', true);
+        $btn.html('⏳ Testing...');
+        
+        $.post(FACIROI18N.ajaxUrl, {
+            action: 'faciro_test_sitemap_urls'
+        })
+        .done(function(resp) {
+            if (resp && resp.success) {
+                let html = '<h4>URL Test Results:</h4>';
+                for (const [name, result] of Object.entries(resp.data)) {
+                    const statusClass = result.status === 'success' ? 'color: green;' : 'color: red;';
+                    html += `<div style="margin: 5px 0;"><strong>${name}:</strong> <span style="${statusClass}">${result.message}</span> - <a href="${result.url}" target="_blank">${result.url}</a></div>`;
+                }
+                $('#faciro-debug-info').html(html).show();
+                showNotification('URL test completed!', 'success');
+            } else {
+                showNotification('Error testing URLs: ' + (resp.data?.message || 'Unknown error'), 'error');
+            }
+        })
+        .fail(function() {
+            showNotification('Connection error', 'error');
+        })
+        .always(function() {
+            $btn.html('Test URLs');
+            $btn.prop('disabled', false);
+        });
+    });
+    
+    // Test template redirect functionality
+    $('#faciro-test-template').on('click', function(e) {
+        e.preventDefault();
+        const $btn = $(this);
+        
+        if ($btn.prop('disabled')) {
+            return;
+        }
+        
+        $btn.prop('disabled', true);
+        $btn.html('⏳ Testing...');
+        
+        $.post(FACIROI18N.ajaxUrl, {
+            action: 'faciro_test_template_redirect'
+        })
+        .done(function(resp) {
+            if (resp && resp.success) {
+                let html = '<h4>Template Redirect Test:</h4>';
+                html += `<div><strong>Status:</strong> <span style="color: ${resp.data.status === 'success' ? 'green' : 'red'};">${resp.data.status}</span></div>`;
+                html += `<div><strong>Message:</strong> ${resp.data.message}</div>`;
+                if (resp.data.content_length) {
+                    html += `<div><strong>Content Length:</strong> ${resp.data.content_length} bytes</div>`;
+                }
+                if (resp.data.content_preview) {
+                    html += `<div><strong>Content Preview:</strong><br><pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; font-size: 11px; overflow-x: auto;">${resp.data.content_preview}</pre></div>`;
+                }
+                $('#faciro-debug-info').html(html).show();
+                showNotification('Template test completed!', 'success');
+            } else {
+                showNotification('Error testing template: ' + (resp.data?.message || 'Unknown error'), 'error');
+            }
+        })
+        .fail(function() {
+            showNotification('Connection error', 'error');
+        })
+        .always(function() {
+            $btn.html('Test Template');
+            $btn.prop('disabled', false);
+        });
+    });
+    
+    // Debug generation functionality
+    $('#faciro-debug-generation').on('click', function(e) {
+        e.preventDefault();
+        const $btn = $(this);
+        
+        if ($btn.prop('disabled')) {
+            return;
+        }
+        
+        $btn.prop('disabled', true);
+        $btn.html('⏳ Debugging...');
+        
+        $.post(FACIROI18N.ajaxUrl, {
+            action: 'faciro_debug_sitemap_generation'
+        })
+        .done(function(resp) {
+            if (resp && resp.success) {
+                let html = '<h4>Debug Generation Results:</h4>';
+                html += `<div><strong>Sitemap Enabled:</strong> ${resp.data.sitemap_enabled}</div>`;
+                html += `<div><strong>Directory:</strong> ${resp.data.sitemap_dir}</div>`;
+                html += `<div><strong>Directory Exists:</strong> ${resp.data.sitemap_dir_exists}</div>`;
+                html += `<div><strong>Directory Writable:</strong> ${resp.data.sitemap_dir_writable}</div>`;
+                html += `<div><strong>Files:</strong> ${JSON.stringify(resp.data.sitemap_files)}</div>`;
+                html += `<div><strong>Index Generated:</strong> ${resp.data.sitemap_index_generated}</div>`;
+                html += `<div><strong>Index File Exists:</strong> ${resp.data.sitemap_index_file_exists}</div>`;
+                if (resp.data.sitemap_index_file_content) {
+                    html += `<div><strong>Index Content:</strong><br><pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; font-size: 11px; overflow-x: auto;">${resp.data.sitemap_index_file_content}</pre></div>`;
+                }
+                $('#faciro-debug-info').html(html).show();
+                showNotification('Debug generation completed!', 'success');
+            } else {
+                let html = '<h4>Debug Generation Error:</h4>';
+                if (resp.data.error) {
+                    html += `<div style="color: red;"><strong>Error:</strong> ${resp.data.error}</div>`;
+                }
+                if (resp.data.error_trace) {
+                    html += `<div><strong>Trace:</strong><br><pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; font-size: 11px; overflow-x: auto;">${resp.data.error_trace}</pre></div>`;
+                }
+                $('#faciro-debug-info').html(html).show();
+                showNotification('Debug generation failed!', 'error');
+            }
+        })
+        .fail(function() {
+            showNotification('Connection error', 'error');
+        })
+        .always(function() {
+            $btn.html('Debug Generation');
+            $btn.prop('disabled', false);
+        });
+    });
+
+    // Sitemap dependent options visibility control
+    function toggleSitemapDependentOptions() {
+        const $sitemapEnabled = $('#faciro_sitemap_enabled');
+        const $dependentOptions = $('.fr-sitemap-dependent');
+        
+        if ($sitemapEnabled.length && $dependentOptions.length) {
+            function updateVisibility() {
+                if ($sitemapEnabled.is(':checked')) {
+                    $dependentOptions.slideDown(300);
+                } else {
+                    $dependentOptions.slideUp(300);
+                }
+            }
+            
+            // Initial state - check if sitemap is enabled
+            if ($sitemapEnabled.is(':checked')) {
+                $dependentOptions.show();
+            } else {
+                $dependentOptions.hide();
+            }
+            
+            // Listen for changes
+            $sitemapEnabled.on('change', updateVisibility);
+        }
+    }
+    
+    // Initialize sitemap dependent options control when document is ready
+    $(document).ready(function() {
+        toggleSitemapDependentOptions();
+    });
 });

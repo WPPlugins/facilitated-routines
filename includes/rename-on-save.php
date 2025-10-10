@@ -54,6 +54,10 @@ function faciro_rename_attachment_to_post_title( $attachment_id, $parent_post_id
     if ( ! is_wp_error( $meta ) && ! empty( $meta ) ) { wp_update_attachment_metadata( $attachment_id, $meta ); }
     $new_url = trailingslashit( $uploads['baseurl'] ) . $relative;
     wp_update_post( array( 'ID'=>$attachment_id, 'guid'=>esc_url_raw($new_url), 'post_name'=>sanitize_title($dest) ) );
+    
+    // Fill image fields if options are enabled
+    faciro_fill_image_fields( $attachment_id, $parent_post_id );
+    
     return true;
 }}
 add_action( 'save_post', function( $post_id, $post, $update ){
@@ -65,3 +69,62 @@ add_action( 'save_post', function( $post_id, $post, $update ){
     if ( ! $thumb_id ) { return; }
     faciro_rename_attachment_to_post_title( $thumb_id, $post_id );
 }, 20, 3 );
+
+/**
+ * Fill image fields (title, description, caption) based on post content
+ */
+function faciro_fill_image_fields( $attachment_id, $parent_post_id ) {
+    if ( ! $attachment_id || ! $parent_post_id ) { return; }
+    
+    $post = get_post( $parent_post_id );
+    if ( ! $post ) { return; }
+    
+    $attachment = get_post( $attachment_id );
+    if ( ! $attachment ) { return; }
+    
+    $updates = array();
+    
+    // Fill image title
+    if ( (int) get_option( 'faciro_fill_image_title', 1 ) ) {
+        $image_title = sanitize_text_field( $post->post_title );
+        if ( $image_title && $attachment->post_title !== $image_title ) {
+            $updates['post_title'] = $image_title;
+        }
+    }
+    
+    // Fill image description
+    if ( (int) get_option( 'faciro_fill_image_description', 1 ) ) {
+        $description = '';
+        if ( $post->post_excerpt ) {
+            $description = sanitize_textarea_field( $post->post_excerpt );
+        } elseif ( $post->post_content ) {
+            // Strip HTML tags and limit length
+            $description = wp_trim_words( wp_strip_all_tags( $post->post_content ), 20 );
+        }
+        
+        if ( $description && $attachment->post_content !== $description ) {
+            $updates['post_content'] = $description;
+        }
+    }
+    
+    // Fill image caption
+    if ( (int) get_option( 'faciro_fill_image_caption', 1 ) ) {
+        $caption = '';
+        if ( $post->post_excerpt ) {
+            $caption = sanitize_textarea_field( $post->post_excerpt );
+        } elseif ( $post->post_content ) {
+            // Strip HTML tags and limit length for caption
+            $caption = wp_trim_words( wp_strip_all_tags( $post->post_content ), 15 );
+        }
+        
+        if ( $caption && $attachment->post_excerpt !== $caption ) {
+            $updates['post_excerpt'] = $caption;
+        }
+    }
+    
+    // Update attachment if there are changes
+    if ( ! empty( $updates ) ) {
+        $updates['ID'] = $attachment_id;
+        wp_update_post( $updates );
+    }
+}

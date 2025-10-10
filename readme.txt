@@ -3,7 +3,7 @@ Tested up to: 6.8
 Contributors: lucasferrazseo
 Tags: images, media, webp, cleanup, security
 Requires at least: 6.8
-Stable tag: 2.6.31
+Stable tag: 2.6.32
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,7 @@ Facilitated Routines brings together useful routines for sites that publish a lo
 * Generates WebP versions when possible.
 * WordPress adjustments with checkboxes: hide version, disable heartbeat, embeds, shortlink, dashicons on front, XML-RPC, feeds, global styles, emojis and more.
 * Security tab to write .htaccess in uploads, wp-content and wp-includes and remove default readme
+* Sitemap generation for posts, pages, custom post types, authors and news with automatic updates
 
 == Installation ==
 
@@ -43,5 +44,5 @@ Deactivate and delete the plugin. Options are removed via uninstall.php.
 
 == Screenshots ==
 1. Images tab with rename, cleanup and verification.
-1. WordPress tab with performance adjustments and import/export.
-1. Security tab with .htaccess creation and readme.html removal.
+1. Tools tab with import/export and sitemap generation.
+1. Settings tab with performance adjustments and security settings.
