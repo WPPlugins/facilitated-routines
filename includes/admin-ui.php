@@ -11,6 +11,7 @@ add_action( 'admin_init', function(){
     register_setting( 'faciro_settings', 'faciro_create_thumbs',      array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
     register_setting( 'faciro_settings', 'faciro_enable_optimize',    array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
     register_setting( 'faciro_settings', 'faciro_enable_webp',        array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings', 'faciro_remove_metadata',    array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
 
     register_setting( 'faciro_settings_wp', 'faciro_hide_wp_version', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
     register_setting( 'faciro_settings_wp', 'faciro_disable_heartbeat', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
@@ -785,6 +786,11 @@ add_action( 'admin_enqueue_scripts', function( $hook ){
         'nonceProcessBfixAll'=> wp_create_nonce( 'faciro_settings_process_broken_fix_all' ),
         'nonceGenerateSitemaps' => wp_create_nonce( 'faciro_generate_sitemaps' ),
         'nonceDebugSitemaps' => wp_create_nonce( 'faciro_debug_sitemaps' ),
+        'noncePrepareBrokenLinks' => wp_create_nonce( 'faciro_settings_prepare_broken_links' ),
+        'nonceProcessBrokenLinks' => wp_create_nonce( 'faciro_settings_process_broken_links' ),
+        'nonceRemoveBrokenLink' => wp_create_nonce( 'faciro_settings_remove_broken_link' ),
+        'noncePrepareRemoveAllBrokenLinks' => wp_create_nonce( 'faciro_settings_prepare_remove_all_broken_links' ),
+        'nonceProcessRemoveAllBrokenLinks' => wp_create_nonce( 'faciro_settings_process_remove_all_broken_links' ),
     ) );
 } );
 
@@ -879,6 +885,276 @@ function faciro_render_settings_page(){
             </div>
         </div>
         <div class="fr-panel fr-panel-tools" style="display:none;">
+            <div class="fr-card">
+                <div class="fr-section-header">
+                    <h2><?php echo esc_html__( 'Find broken links', 'facilitated-routines' ); ?></h2>
+                    <button type="button" class="fr-minimize-btn" data-section="find-broken-links">+</button>
+                </div>
+                <div class="fr-section-content minimized" id="find-broken-links-content">
+                    <p><?php echo esc_html__( 'Find and remove broken links from your website content. This will scan all posts and pages for links that return 404 or other error codes.', 'facilitated-routines' ); ?></p>
+                    <div id="fr-broken-links-actions">
+                        <button id="fr-broken-links-run" class="button button-secondary"><?php echo esc_html__( 'Find broken links', 'facilitated-routines' ); ?></button>
+                        <div id="fr-broken-links-progress"><div id="fr-broken-links-bar"></div></div>
+                        <div id="fr-broken-links-stats"></div>
+                        <h3 style="margin-top:12px; display:none;"><?php echo esc_html__( 'Broken links found', 'facilitated-routines' ); ?></h3>
+                        <ol id="fr-broken-links-list"></ol>
+                        <div id="fr-broken-links-remove-all" style="margin-top:12px; display:none;">
+                            <button id="fr-broken-links-remove-all-btn" class="button button-primary"><?php echo esc_html__( 'Remove all broken links', 'facilitated-routines' ); ?></button>
+                            <div id="fr-broken-links-remove-all-progress"><div id="fr-broken-links-remove-all-bar"></div></div>
+                            <div id="fr-broken-links-remove-all-stats"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            
+            
+            
+            <div class="fr-card">
+                <div class="fr-section-header">
+                    <h2><?php echo esc_html__( 'Import and export', 'facilitated-routines' ); ?></h2>
+                    <button type="button" class="fr-minimize-btn" data-section="import-export">+</button>
+                </div>
+                <div class="fr-section-content minimized" id="import-export-content">
+                    <p><?php echo esc_html__( 'Use native WordPress tools to import or export posts.', 'facilitated-routines' ); ?></p>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <a class="button button-secondary" href="<?php echo esc_url( admin_url('import.php') ); ?>" target="_blank" rel="noopener">
+                        <?php echo esc_html__( 'Import posts', 'facilitated-routines' ); ?>
+                    </a>
+                    <a class="button button-secondary" href="<?php echo esc_url( admin_url('export.php') ); ?>" target="_blank" rel="noopener">
+                        <?php echo esc_html__( 'Export posts', 'facilitated-routines' ); ?>
+                    </a>
+                </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="fr-panel fr-panel-settings" style="display:none;">
+            <div class="fr-card">
+                <div class="fr-section-header">
+                    <h2><?php echo esc_html__( 'Technical SEO', 'facilitated-routines' ); ?></h2>
+                    <button type="button" class="fr-minimize-btn" data-section="technical-seo">+</button>
+                </div>
+                <div class="fr-section-content minimized" id="technical-seo-content">
+                    <p><?php echo esc_html__( 'Automatically improve your website SEO by adding missing attributes to images and links.', 'facilitated-routines' ); ?></p>
+                    <form method="post" action="options.php">
+                        <?php settings_fields( 'faciro_settings_seo' ); ?>
+                        <div class="fr-grid">
+                            <label>
+                                <input type="hidden" name="faciro_seo_alt_title_images" value="0">
+                                <input type="checkbox" name="faciro_seo_alt_title_images" value="1" <?php checked(1,(int)get_option('faciro_seo_alt_title_images',0)); ?> />
+                                <div>
+                                    <strong><?php esc_html_e('Alt & title to images','facilitated-routines'); ?></strong>
+                                    <br><small><?php esc_html_e('Automatically adds alt and title attributes to all images in front-end, unless they already have them.','facilitated-routines'); ?></small>
+                                </div>
+                            </label>
+                            <label>
+                                <input type="hidden" name="faciro_seo_title_links" value="0">
+                                <input type="checkbox" name="faciro_seo_title_links" value="1" <?php checked(1,(int)get_option('faciro_seo_title_links',0)); ?> />
+                                <div>
+                                    <strong><?php esc_html_e('Title to links','facilitated-routines'); ?></strong>
+                                    <br><small><?php esc_html_e('Automatically adds title attributes to all links in front-end, unless they already have them.','facilitated-routines'); ?></small>
+                                </div>
+                            </label>
+                            <label>
+                                <input type="hidden" name="faciro_seo_noreferrer_external" value="0">
+                                <input type="checkbox" name="faciro_seo_noreferrer_external" value="1" <?php checked(1,(int)get_option('faciro_seo_noreferrer_external',0)); ?> />
+                                <div>
+                                    <strong><?php esc_html_e('"noreferrer noopener external" to external links','facilitated-routines'); ?></strong>
+                                    <br><small><?php esc_html_e('Automatically adds rel="noreferrer noopener external" to all external links in front-end, unless they already have it.','facilitated-routines'); ?></small>
+                                </div>
+                            </label>
+                            <label>
+                                <input type="hidden" name="faciro_seo_nofollow_external" value="0">
+                                <input type="checkbox" name="faciro_seo_nofollow_external" value="1" <?php checked(1,(int)get_option('faciro_seo_nofollow_external',0)); ?> />
+                                <div>
+                                    <strong><?php esc_html_e('"nofollow" to external links','facilitated-routines'); ?></strong>
+                                    <br><small><?php esc_html_e('Automatically adds rel="nofollow" to all external links in front-end, unless they already have it.','facilitated-routines'); ?></small>
+                                </div>
+                            </label>
+                            <label>
+                                <input type="hidden" name="faciro_seo_external_new_tabs" value="0">
+                                <input type="checkbox" name="faciro_seo_external_new_tabs" value="1" <?php checked(1,(int)get_option('faciro_seo_external_new_tabs',0)); ?> />
+                                <div>
+                                    <strong><?php esc_html_e('External links in new tabs','facilitated-routines'); ?></strong>
+                                    <br><small><?php esc_html_e('Automatically opens external links in new tabs by adding target="_blank", unless they already have it.','facilitated-routines'); ?></small>
+                                </div>
+                            </label>
+                        </div>
+                        <?php submit_button( esc_html__( 'Save Technical SEO settings', 'facilitated-routines' ) ); ?>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="fr-card">
+                <div class="fr-section-header">
+                    <h2><?php echo esc_html__( 'Image settings', 'facilitated-routines' ); ?></h2>
+                    <button type="button" class="fr-minimize-btn" data-section="image-settings">+</button>
+                </div>
+                <div class="fr-section-content minimized" id="image-settings-content">
+                    <p><?php echo esc_html__( 'Configure how the plugin manages your images for better performance and SEO.', 'facilitated-routines' ); ?></p>
+                <form method="post" action="options.php">
+                    <?php settings_fields( 'faciro_settings' ); ?>
+                    <div class="fr-grid">
+                        <label>
+                            <input type="hidden" name="faciro_rename_on_upload" value="0">
+                            <input type="checkbox" name="faciro_rename_on_upload" value="1" <?php checked(1,(int)get_option('faciro_rename_on_upload',1)); ?> />
+                            <div>
+                                <strong><?php esc_html_e('SEO friendly images','facilitated-routines'); ?></strong>
+                                <br><small><?php esc_html_e('Renames the image file to the post title slug.','facilitated-routines'); ?></small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_create_thumbs" value="0">
+                            <input type="checkbox" name="faciro_create_thumbs" value="1" <?php checked(1,(int)get_option('faciro_create_thumbs',1)); ?> />
+                            <div>
+                                <strong><?php esc_html_e('Generate all thumbnails on demand','facilitated-routines'); ?></strong>
+                                <br><small><?php esc_html_e('Generates all sizes when requested.','facilitated-routines'); ?></small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_enable_optimize" value="0">
+                            <input type="checkbox" name="faciro_enable_optimize" value="1" <?php checked(1,(int)get_option('faciro_enable_optimize',1)); ?> />
+                            <div>
+                                <strong><?php esc_html_e('Optimize all images on demand','facilitated-routines'); ?></strong>
+                                <br><small><?php esc_html_e('Optimize all images when image is requested.','facilitated-routines'); ?></small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_enable_webp" value="0">
+                            <input type="checkbox" name="faciro_enable_webp" value="1" <?php checked(1,(int)get_option('faciro_enable_webp',1)); ?> />
+                            <div>
+                                <strong><?php esc_html_e('Create .webp version for original and sizes when possible.','facilitated-routines'); ?></strong>
+                                <br><small><?php esc_html_e('Generates WebP files from JPG and PNG whenever possible.','facilitated-routines'); ?></small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_fill_image_title" value="0">
+                            <input type="checkbox" name="faciro_fill_image_title" value="1" <?php checked(1,(int)get_option('faciro_fill_image_title',1)); ?> />
+                            <div>
+                                <strong><?php esc_html_e('Fill image title','facilitated-routines'); ?></strong>
+                                <br><small><?php esc_html_e('Automatically fills the image title with the post title when renaming images.','facilitated-routines'); ?></small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_fill_image_description" value="0">
+                            <input type="checkbox" name="faciro_fill_image_description" value="1" <?php checked(1,(int)get_option('faciro_fill_image_description',1)); ?> />
+                            <div>
+                                <strong><?php esc_html_e('Fill image description','facilitated-routines'); ?></strong>
+                                <br><small><?php esc_html_e('Automatically fills the image description with the post title when renaming images.','facilitated-routines'); ?></small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_remove_metadata" value="0">
+                            <input type="checkbox" name="faciro_remove_metadata" value="1" <?php checked(1,(int)get_option('faciro_remove_metadata',0)); ?> />
+                            <div>
+                                <strong><?php esc_html_e('Remove metadata','facilitated-routines'); ?></strong>
+                                <br><small><?php esc_html_e('Removes EXIF and other metadata from images during upload and bulk rename operations.','facilitated-routines'); ?></small>
+                            </div>
+                        </label>
+                    </div>
+                    <?php submit_button( esc_html__( 'Save settings', 'facilitated-routines' ) ); ?>
+                </form>
+                </div>
+            </div>
+            
+            <div class="fr-card">
+                <div class="fr-section-header">
+                    <h2><?php echo esc_html__( 'Performance and security', 'facilitated-routines' ); ?></h2>
+                    <button type="button" class="fr-minimize-btn" data-section="performance-security">+</button>
+                </div>
+                <div class="fr-section-content minimized" id="performance-security-content">
+                    <p><?php echo esc_html__( 'Optimize your WordPress performance and security with these advanced settings.', 'facilitated-routines' ); ?></p>
+                <form method="post" action="options.php">
+                    <?php settings_fields( 'faciro_settings_wp' ); ?>
+                    <div class="fr-grid">
+                        <?php
+                        $opts = array(
+                            'faciro_hide_wp_version' => array( 'Hide WordPress version', 'Hides the WordPress version from the source code' ),
+                            'faciro_disable_heartbeat' => array( 'Disable Heartbeat', 'Disables Heartbeat to reduce AJAX requests' ),
+                            'faciro_disable_dashicons_front' => array( 'Disable Dashicons on the front end', 'Removes Dashicons from frontend for better performance' ),
+                            'faciro_remove_shortlink' => array( 'Remove Shortlink', 'Removes WordPress shortlink functionality' ),
+                            'faciro_disable_embed' => array( 'Disable Embed', 'Disables WordPress embed functionality' ),
+                            'faciro_disable_xmlrpc' => array( 'Disable XML-RPC', 'Disables XML-RPC for enhanced security' ),
+                            'faciro_remove_rsd' => array( 'Remove RSD links', 'Removes RSD (Really Simple Discovery) links' ),
+                            'faciro_remove_fse_global_styles' => array( 'Remove FSE Global Styles', 'Removes Full Site Editing global styles' ),
+                            'faciro_remove_emojis' => array( 'Remove emoticon scripts', 'Removes WordPress emoji scripts' ),
+                            'faciro_remove_header_info' => array( 'Header cleanup', 'Cleans unnecessary header information' ),
+                            'faciro_strip_version_assets' => array( 'Strip version from assets', 'Removes version from CSS and JS files' ),
+                            'faciro_hide_login_errors' => array( 'Hide login errors', 'Hides login errors for enhanced security' ),
+                            'faciro_disable_feeds' => array( 'Disable all RSS and Atom feeds', 'Disables all RSS and Atom feeds' ),
+                            'faciro_hide_admin_bar' => array( 'Hide admin bar on the front end', 'Hides admin bar on the frontend' ),
+                            'faciro_prevent_multisite_signup' => array( 'Prevent multisite signup page', 'Prevents multisite signup page' ),
+                            'faciro_remove_x_pingback' => array( 'Remove X-Pingback header', 'Removes X-Pingback header' ),
+                            'faciro_disable_rankmath_sitemap_cache' => array( 'Disable Rank Math sitemap cache', 'Disables Rank Math sitemap cache' ),
+                        );
+                        foreach ( $opts as $k => $data ) {
+                            $label = is_array($data) ? $data[0] : $data;
+                            $description = is_array($data) ? $data[1] : '';
+                            echo '<label>';
+                            echo '<input type="hidden" name="'.esc_attr($k).'" value="0">';
+                            echo '<input type="checkbox" name="'.esc_attr($k).'" value="1" '.checked(1,(int)get_option($k,1),false).' />';
+                            echo '<div>';
+                            echo '<strong>'.esc_html($label).'</strong>';
+                            if($description) echo '<br><small>'.esc_html($description).'</small>';
+                            echo '</div>';
+                            echo '</label>';
+                        }
+                        ?>
+                    </div>
+                    <?php submit_button( esc_html__( 'Save settings', 'facilitated-routines' ) ); ?>
+                </form>
+                </div>
+            </div>
+            
+            <div class="fr-card">
+                <div class="fr-section-header">
+                    <h2><?php echo esc_html__( 'Security settings', 'facilitated-routines' ); ?></h2>
+                    <button type="button" class="fr-minimize-btn" data-section="security-settings">+</button>
+                </div>
+                <div class="fr-section-content minimized" id="security-settings-content">
+                    <p><?php echo esc_html__( 'Protect your WordPress with these advanced security settings.', 'facilitated-routines' ); ?> <strong><?php echo esc_html__( 'Warning:', 'facilitated-routines' ); ?></strong> <?php echo esc_html__( 'Some options may affect site functionality.', 'facilitated-routines' ); ?></p>
+                <form method="post" action="options.php">
+                    <?php settings_fields( 'faciro_settings_sec' ); ?>
+                    <div class="fr-grid">
+                        <label>
+                            <input type="hidden" name="faciro_sec_uploads_htaccess" value="0">
+                            <input type="checkbox" name="faciro_sec_uploads_htaccess" value="1" <?php checked(1,(int)get_option('faciro_sec_uploads_htaccess',0)); ?> />
+                            <div>
+                                <strong><?php echo esc_html__( 'Create .htaccess in uploads directory', 'facilitated-routines' ); ?></strong>
+                                <br><small><?php echo esc_html__( 'Creates .htaccess file in uploads folder to block script execution', 'facilitated-routines' ); ?></small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_sec_wpcontent_htaccess" value="0">
+                            <input type="checkbox" name="faciro_sec_wpcontent_htaccess" value="1" <?php checked(1,(int)get_option('faciro_sec_wpcontent_htaccess',0)); ?> />
+                            <div>
+                                <strong><?php echo esc_html__( 'Create .htaccess in wp-content directory', 'facilitated-routines' ); ?></strong>
+                                <br><small><?php echo esc_html__( 'Creates .htaccess file in wp-content folder for enhanced security', 'facilitated-routines' ); ?></small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_sec_wpincludes_htaccess" value="0">
+                            <input type="checkbox" name="faciro_sec_wpincludes_htaccess" value="1" <?php checked(1,(int)get_option('faciro_sec_wpincludes_htaccess',0)); ?> />
+                            <div>
+                                <strong><?php echo esc_html__( 'Create .htaccess in wp-includes directory', 'facilitated-routines' ); ?></strong>
+                                <br><small><?php echo esc_html__( 'Creates .htaccess file in wp-includes folder for additional protection', 'facilitated-routines' ); ?></small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_sec_remove_readme" value="0">
+                            <input type="checkbox" name="faciro_sec_remove_readme" value="1" <?php checked(1,(int)get_option('faciro_sec_remove_readme',0)); ?> />
+                            <div>
+                                <strong><?php echo esc_html__( 'Remove WordPress README file', 'facilitated-routines' ); ?></strong>
+                                <br><small><?php echo esc_html__( 'Removes README.html file that may expose WordPress version', 'facilitated-routines' ); ?></small>
+                            </div>
+                        </label>
+                    </div>
+                    <?php submit_button( esc_html__( 'Save security settings', 'facilitated-routines' ) ); ?>
+                </form>
+                </div>
+            </div>
+            
             <div class="fr-card">
                 <div class="fr-section-header">
                     <h2><?php echo esc_html__( 'Sitemaps', 'facilitated-routines' ); ?></h2>
@@ -1163,243 +1439,6 @@ function faciro_render_settings_page(){
                     }
                 }
                 ?>
-                </div>
-            </div>
-            
-            <div class="fr-card">
-                <div class="fr-section-header">
-                    <h2><?php echo esc_html__( 'Import and export', 'facilitated-routines' ); ?></h2>
-                    <button type="button" class="fr-minimize-btn" data-section="import-export">+</button>
-                </div>
-                <div class="fr-section-content minimized" id="import-export-content">
-                    <p><?php echo esc_html__( 'Use native WordPress tools to import or export posts.', 'facilitated-routines' ); ?></p>
-                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                    <a class="button button-secondary" href="<?php echo esc_url( admin_url('import.php') ); ?>" target="_blank" rel="noopener">
-                        <?php echo esc_html__( 'Import posts', 'facilitated-routines' ); ?>
-                    </a>
-                    <a class="button button-secondary" href="<?php echo esc_url( admin_url('export.php') ); ?>" target="_blank" rel="noopener">
-                        <?php echo esc_html__( 'Export posts', 'facilitated-routines' ); ?>
-                    </a>
-                </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="fr-panel fr-panel-settings" style="display:none;">
-            <div class="fr-card">
-                <div class="fr-section-header">
-                    <h2><?php echo esc_html__( 'Technical SEO', 'facilitated-routines' ); ?></h2>
-                    <button type="button" class="fr-minimize-btn" data-section="technical-seo">+</button>
-                </div>
-                <div class="fr-section-content minimized" id="technical-seo-content">
-                    <p><?php echo esc_html__( 'Automatically improve your website SEO by adding missing attributes to images and links.', 'facilitated-routines' ); ?></p>
-                    <form method="post" action="options.php">
-                        <?php settings_fields( 'faciro_settings_seo' ); ?>
-                        <div class="fr-grid">
-                            <label>
-                                <input type="hidden" name="faciro_seo_alt_title_images" value="0">
-                                <input type="checkbox" name="faciro_seo_alt_title_images" value="1" <?php checked(1,(int)get_option('faciro_seo_alt_title_images',0)); ?> />
-                                <div>
-                                    <strong><?php esc_html_e('Alt & title to images','facilitated-routines'); ?></strong>
-                                    <br><small><?php esc_html_e('Automatically adds alt and title attributes to all images in front-end, unless they already have them.','facilitated-routines'); ?></small>
-                                </div>
-                            </label>
-                            <label>
-                                <input type="hidden" name="faciro_seo_title_links" value="0">
-                                <input type="checkbox" name="faciro_seo_title_links" value="1" <?php checked(1,(int)get_option('faciro_seo_title_links',0)); ?> />
-                                <div>
-                                    <strong><?php esc_html_e('Title to links','facilitated-routines'); ?></strong>
-                                    <br><small><?php esc_html_e('Automatically adds title attributes to all links in front-end, unless they already have them.','facilitated-routines'); ?></small>
-                                </div>
-                            </label>
-                            <label>
-                                <input type="hidden" name="faciro_seo_noreferrer_external" value="0">
-                                <input type="checkbox" name="faciro_seo_noreferrer_external" value="1" <?php checked(1,(int)get_option('faciro_seo_noreferrer_external',0)); ?> />
-                                <div>
-                                    <strong><?php esc_html_e('"noreferrer noopener external" to external links','facilitated-routines'); ?></strong>
-                                    <br><small><?php esc_html_e('Automatically adds rel="noreferrer noopener external" to all external links in front-end, unless they already have it.','facilitated-routines'); ?></small>
-                                </div>
-                            </label>
-                            <label>
-                                <input type="hidden" name="faciro_seo_nofollow_external" value="0">
-                                <input type="checkbox" name="faciro_seo_nofollow_external" value="1" <?php checked(1,(int)get_option('faciro_seo_nofollow_external',0)); ?> />
-                                <div>
-                                    <strong><?php esc_html_e('"nofollow" to external links','facilitated-routines'); ?></strong>
-                                    <br><small><?php esc_html_e('Automatically adds rel="nofollow" to all external links in front-end, unless they already have it.','facilitated-routines'); ?></small>
-                                </div>
-                            </label>
-                            <label>
-                                <input type="hidden" name="faciro_seo_external_new_tabs" value="0">
-                                <input type="checkbox" name="faciro_seo_external_new_tabs" value="1" <?php checked(1,(int)get_option('faciro_seo_external_new_tabs',0)); ?> />
-                                <div>
-                                    <strong><?php esc_html_e('External links in new tabs','facilitated-routines'); ?></strong>
-                                    <br><small><?php esc_html_e('Automatically opens external links in new tabs by adding target="_blank", unless they already have it.','facilitated-routines'); ?></small>
-                                </div>
-                            </label>
-                        </div>
-                        <?php submit_button( esc_html__( 'Save Technical SEO settings', 'facilitated-routines' ) ); ?>
-                    </form>
-                </div>
-            </div>
-            
-            <div class="fr-card">
-                <div class="fr-section-header">
-                    <h2><?php echo esc_html__( 'Image settings', 'facilitated-routines' ); ?></h2>
-                    <button type="button" class="fr-minimize-btn" data-section="image-settings">+</button>
-                </div>
-                <div class="fr-section-content minimized" id="image-settings-content">
-                    <p><?php echo esc_html__( 'Configure how the plugin manages your images for better performance and SEO.', 'facilitated-routines' ); ?></p>
-                <form method="post" action="options.php">
-                    <?php settings_fields( 'faciro_settings' ); ?>
-                    <div class="fr-grid">
-                        <label>
-                            <input type="hidden" name="faciro_rename_on_upload" value="0">
-                            <input type="checkbox" name="faciro_rename_on_upload" value="1" <?php checked(1,(int)get_option('faciro_rename_on_upload',1)); ?> />
-                            <div>
-                                <strong><?php esc_html_e('SEO friendly images','facilitated-routines'); ?></strong>
-                                <br><small><?php esc_html_e('Renames the image file to the post title slug.','facilitated-routines'); ?></small>
-                            </div>
-                        </label>
-                        <label>
-                            <input type="hidden" name="faciro_create_thumbs" value="0">
-                            <input type="checkbox" name="faciro_create_thumbs" value="1" <?php checked(1,(int)get_option('faciro_create_thumbs',1)); ?> />
-                            <div>
-                                <strong><?php esc_html_e('Generate all thumbnails on demand','facilitated-routines'); ?></strong>
-                                <br><small><?php esc_html_e('Generates all sizes when requested.','facilitated-routines'); ?></small>
-                            </div>
-                        </label>
-                        <label>
-                            <input type="hidden" name="faciro_enable_optimize" value="0">
-                            <input type="checkbox" name="faciro_enable_optimize" value="1" <?php checked(1,(int)get_option('faciro_enable_optimize',1)); ?> />
-                            <div>
-                                <strong><?php esc_html_e('Optimize all images on demand','facilitated-routines'); ?></strong>
-                                <br><small><?php esc_html_e('Optimize all images when image is requested.','facilitated-routines'); ?></small>
-                            </div>
-                        </label>
-                        <label>
-                            <input type="hidden" name="faciro_enable_webp" value="0">
-                            <input type="checkbox" name="faciro_enable_webp" value="1" <?php checked(1,(int)get_option('faciro_enable_webp',1)); ?> />
-                            <div>
-                                <strong><?php esc_html_e('Create .webp version for original and sizes when possible.','facilitated-routines'); ?></strong>
-                                <br><small><?php esc_html_e('Generates WebP files from JPG and PNG whenever possible.','facilitated-routines'); ?></small>
-                            </div>
-                        </label>
-                        <label>
-                            <input type="hidden" name="faciro_fill_image_title" value="0">
-                            <input type="checkbox" name="faciro_fill_image_title" value="1" <?php checked(1,(int)get_option('faciro_fill_image_title',1)); ?> />
-                            <div>
-                                <strong><?php esc_html_e('Fill image title','facilitated-routines'); ?></strong>
-                                <br><small><?php esc_html_e('Automatically fills the image title with the post title when renaming images.','facilitated-routines'); ?></small>
-                            </div>
-                        </label>
-                        <label>
-                            <input type="hidden" name="faciro_fill_image_description" value="0">
-                            <input type="checkbox" name="faciro_fill_image_description" value="1" <?php checked(1,(int)get_option('faciro_fill_image_description',1)); ?> />
-                            <div>
-                                <strong><?php esc_html_e('Fill image description','facilitated-routines'); ?></strong>
-                                <br><small><?php esc_html_e('Automatically fills the image description with the post title when renaming images.','facilitated-routines'); ?></small>
-                            </div>
-                        </label>
-                    </div>
-                    <?php submit_button( esc_html__( 'Save settings', 'facilitated-routines' ) ); ?>
-                </form>
-                </div>
-            </div>
-            
-            <div class="fr-card">
-                <div class="fr-section-header">
-                    <h2><?php echo esc_html__( 'Performance and security', 'facilitated-routines' ); ?></h2>
-                    <button type="button" class="fr-minimize-btn" data-section="performance-security">+</button>
-                </div>
-                <div class="fr-section-content minimized" id="performance-security-content">
-                    <p><?php echo esc_html__( 'Optimize your WordPress performance and security with these advanced settings.', 'facilitated-routines' ); ?></p>
-                <form method="post" action="options.php">
-                    <?php settings_fields( 'faciro_settings_wp' ); ?>
-                    <div class="fr-grid">
-                        <?php
-                        $opts = array(
-                            'faciro_hide_wp_version' => array( 'Hide WordPress version', 'Hides the WordPress version from the source code' ),
-                            'faciro_disable_heartbeat' => array( 'Disable Heartbeat', 'Disables Heartbeat to reduce AJAX requests' ),
-                            'faciro_disable_dashicons_front' => array( 'Disable Dashicons on the front end', 'Removes Dashicons from frontend for better performance' ),
-                            'faciro_remove_shortlink' => array( 'Remove Shortlink', 'Removes WordPress shortlink functionality' ),
-                            'faciro_disable_embed' => array( 'Disable Embed', 'Disables WordPress embed functionality' ),
-                            'faciro_disable_xmlrpc' => array( 'Disable XML-RPC', 'Disables XML-RPC for enhanced security' ),
-                            'faciro_remove_rsd' => array( 'Remove RSD links', 'Removes RSD (Really Simple Discovery) links' ),
-                            'faciro_remove_fse_global_styles' => array( 'Remove FSE Global Styles', 'Removes Full Site Editing global styles' ),
-                            'faciro_remove_emojis' => array( 'Remove emoticon scripts', 'Removes WordPress emoji scripts' ),
-                            'faciro_remove_header_info' => array( 'Header cleanup', 'Cleans unnecessary header information' ),
-                            'faciro_strip_version_assets' => array( 'Strip version from assets', 'Removes version from CSS and JS files' ),
-                            'faciro_hide_login_errors' => array( 'Hide login errors', 'Hides login errors for enhanced security' ),
-                            'faciro_disable_feeds' => array( 'Disable all RSS and Atom feeds', 'Disables all RSS and Atom feeds' ),
-                            'faciro_hide_admin_bar' => array( 'Hide admin bar on the front end', 'Hides admin bar on the frontend' ),
-                            'faciro_prevent_multisite_signup' => array( 'Prevent multisite signup page', 'Prevents multisite signup page' ),
-                            'faciro_remove_x_pingback' => array( 'Remove X-Pingback header', 'Removes X-Pingback header' ),
-                            'faciro_disable_rankmath_sitemap_cache' => array( 'Disable Rank Math sitemap cache', 'Disables Rank Math sitemap cache' ),
-                        );
-                        foreach ( $opts as $k => $data ) {
-                            $label = is_array($data) ? $data[0] : $data;
-                            $description = is_array($data) ? $data[1] : '';
-                            echo '<label>';
-                            echo '<input type="hidden" name="'.esc_attr($k).'" value="0">';
-                            echo '<input type="checkbox" name="'.esc_attr($k).'" value="1" '.checked(1,(int)get_option($k,1),false).' />';
-                            echo '<div>';
-                            echo '<strong>'.esc_html($label).'</strong>';
-                            if($description) echo '<br><small>'.esc_html($description).'</small>';
-                            echo '</div>';
-                            echo '</label>';
-                        }
-                        ?>
-                    </div>
-                    <?php submit_button( esc_html__( 'Save settings', 'facilitated-routines' ) ); ?>
-                </form>
-                </div>
-            </div>
-            
-            <div class="fr-card">
-                <div class="fr-section-header">
-                    <h2><?php echo esc_html__( 'Security settings', 'facilitated-routines' ); ?></h2>
-                    <button type="button" class="fr-minimize-btn" data-section="security-settings">+</button>
-                </div>
-                <div class="fr-section-content minimized" id="security-settings-content">
-                    <p><?php echo esc_html__( 'Protect your WordPress with these advanced security settings.', 'facilitated-routines' ); ?> <strong><?php echo esc_html__( 'Warning:', 'facilitated-routines' ); ?></strong> <?php echo esc_html__( 'Some options may affect site functionality.', 'facilitated-routines' ); ?></p>
-                <form method="post" action="options.php">
-                    <?php settings_fields( 'faciro_settings_sec' ); ?>
-                    <div class="fr-grid">
-                        <label>
-                            <input type="hidden" name="faciro_sec_uploads_htaccess" value="0">
-                            <input type="checkbox" name="faciro_sec_uploads_htaccess" value="1" <?php checked(1,(int)get_option('faciro_sec_uploads_htaccess',0)); ?> />
-                            <div>
-                                <strong><?php echo esc_html__( 'Create .htaccess in uploads directory', 'facilitated-routines' ); ?></strong>
-                                <br><small><?php echo esc_html__( 'Creates .htaccess file in uploads folder to block script execution', 'facilitated-routines' ); ?></small>
-                            </div>
-                        </label>
-                        <label>
-                            <input type="hidden" name="faciro_sec_wpcontent_htaccess" value="0">
-                            <input type="checkbox" name="faciro_sec_wpcontent_htaccess" value="1" <?php checked(1,(int)get_option('faciro_sec_wpcontent_htaccess',0)); ?> />
-                            <div>
-                                <strong><?php echo esc_html__( 'Create .htaccess in wp-content directory', 'facilitated-routines' ); ?></strong>
-                                <br><small><?php echo esc_html__( 'Creates .htaccess file in wp-content folder for enhanced security', 'facilitated-routines' ); ?></small>
-                            </div>
-                        </label>
-                        <label>
-                            <input type="hidden" name="faciro_sec_wpincludes_htaccess" value="0">
-                            <input type="checkbox" name="faciro_sec_wpincludes_htaccess" value="1" <?php checked(1,(int)get_option('faciro_sec_wpincludes_htaccess',0)); ?> />
-                            <div>
-                                <strong><?php echo esc_html__( 'Create .htaccess in wp-includes directory', 'facilitated-routines' ); ?></strong>
-                                <br><small><?php echo esc_html__( 'Creates .htaccess file in wp-includes folder for additional protection', 'facilitated-routines' ); ?></small>
-                            </div>
-                        </label>
-                        <label>
-                            <input type="hidden" name="faciro_sec_remove_readme" value="0">
-                            <input type="checkbox" name="faciro_sec_remove_readme" value="1" <?php checked(1,(int)get_option('faciro_sec_remove_readme',0)); ?> />
-                            <div>
-                                <strong><?php echo esc_html__( 'Remove WordPress README file', 'facilitated-routines' ); ?></strong>
-                                <br><small><?php echo esc_html__( 'Removes README.html file that may expose WordPress version', 'facilitated-routines' ); ?></small>
-                            </div>
-                        </label>
-                    </div>
-                    <?php submit_button( esc_html__( 'Save security settings', 'facilitated-routines' ) ); ?>
-                </form>
                 </div>
             </div>
         </div>

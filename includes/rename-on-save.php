@@ -14,6 +14,63 @@ function faciro_get_filesystem() {
     return $wp_filesystem;
 }
 }
+if ( ! function_exists( 'faciro_remove_image_metadata' ) ) {
+function faciro_remove_image_metadata( $file_path ) {
+    // Check if the file exists and is an image
+    if ( ! file_exists( $file_path ) || ! wp_check_filetype( $file_path, array( 'jpg|jpeg|png|gif|webp' ) )['ext'] ) {
+        return false;
+    }
+    
+    // Get image info
+    $image_info = wp_getimagesize( $file_path );
+    if ( ! $image_info ) {
+        return false;
+    }
+    
+    $mime_type = $image_info['mime'];
+    
+    // Create a new image resource based on the file type
+    switch ( $mime_type ) {
+        case 'image/jpeg':
+            $image = imagecreatefromjpeg( $file_path );
+            if ( ! $image ) return false;
+            // Remove EXIF data by recreating the image
+            $result = imagejpeg( $image, $file_path, 90 );
+            imagedestroy( $image );
+            return $result;
+            
+        case 'image/png':
+            $image = imagecreatefrompng( $file_path );
+            if ( ! $image ) return false;
+            // PNG doesn't have EXIF, but we can remove other metadata
+            $result = imagepng( $image, $file_path, 6 );
+            imagedestroy( $image );
+            return $result;
+            
+        case 'image/gif':
+            $image = imagecreatefromgif( $file_path );
+            if ( ! $image ) return false;
+            // GIF doesn't have EXIF, but we can remove other metadata
+            $result = imagegif( $image, $file_path );
+            imagedestroy( $image );
+            return $result;
+            
+        case 'image/webp':
+            if ( function_exists( 'imagecreatefromwebp' ) ) {
+                $image = imagecreatefromwebp( $file_path );
+                if ( ! $image ) return false;
+                $result = imagewebp( $image, $file_path, 90 );
+                imagedestroy( $image );
+                return $result;
+            }
+            return false;
+            
+        default:
+            return false;
+    }
+}
+}
+
 if ( ! function_exists( 'faciro_rename_attachment_to_post_title' ) ) {
 function faciro_rename_attachment_to_post_title( $attachment_id, $parent_post_id ) {
     $file_path = get_attached_file( $attachment_id );
@@ -57,6 +114,24 @@ function faciro_rename_attachment_to_post_title( $attachment_id, $parent_post_id
     
     // Fill image fields if options are enabled
     faciro_fill_image_fields( $attachment_id, $parent_post_id );
+    
+    // Remove metadata if option is enabled
+    if ( (int) get_option( 'faciro_remove_metadata', 0 ) ) {
+        faciro_remove_image_metadata( $new_path );
+        
+        // Also remove metadata from all generated thumbnails
+        $meta = wp_get_attachment_metadata( $attachment_id );
+        if ( $meta && isset( $meta['sizes'] ) ) {
+            foreach ( $meta['sizes'] as $size => $size_data ) {
+                if ( isset( $size_data['file'] ) ) {
+                    $thumb_path = trailingslashit( $uploads['basedir'] ) . trailingslashit( dirname( $relative ) ) . $size_data['file'];
+                    if ( file_exists( $thumb_path ) ) {
+                        faciro_remove_image_metadata( $thumb_path );
+                    }
+                }
+            }
+        }
+    }
     
     return true;
 }}
@@ -128,3 +203,40 @@ function faciro_fill_image_fields( $attachment_id, $parent_post_id ) {
         wp_update_post( $updates );
     }
 }
+
+// Hook to remove metadata on image upload
+add_action( 'add_attachment', function( $attachment_id ) {
+    // Only process if remove metadata option is enabled
+    if ( ! (int) get_option( 'faciro_remove_metadata', 0 ) ) {
+        return;
+    }
+    
+    // Check if it's an image
+    if ( ! faciro_is_image_attachment( $attachment_id ) ) {
+        return;
+    }
+    
+    $file_path = get_attached_file( $attachment_id );
+    if ( ! $file_path || ! file_exists( $file_path ) ) {
+        return;
+    }
+    
+    // Remove metadata from the main image file
+    faciro_remove_image_metadata( $file_path );
+    
+    // Remove metadata from all thumbnails if they exist
+    $meta = wp_get_attachment_metadata( $attachment_id );
+    if ( $meta && isset( $meta['sizes'] ) ) {
+        $uploads = wp_get_upload_dir();
+        $relative_path = get_post_meta( $attachment_id, '_wp_attached_file', true );
+        
+        foreach ( $meta['sizes'] as $size => $size_data ) {
+            if ( isset( $size_data['file'] ) ) {
+                $thumb_path = trailingslashit( $uploads['basedir'] ) . trailingslashit( dirname( $relative_path ) ) . $size_data['file'];
+                if ( file_exists( $thumb_path ) ) {
+                    faciro_remove_image_metadata( $thumb_path );
+                }
+            }
+        }
+    }
+}, 20 );

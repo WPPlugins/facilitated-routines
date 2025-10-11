@@ -3,15 +3,17 @@ Tested up to: 6.8
 Contributors: lucasferrazseo
 Tags: images, media, webp, cleanup, security
 Requires at least: 6.8
-Stable tag: 2.6.35
+Stable tag: 2.6.36
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Optimizes images on demand and generates webp files to improve SEO. Security tweaks, media cleanup, and more.
+Automate technical SEO, image optimization and webp creation, security, unused media cleanup, sitemaps, find broken links, and more.
 
 == Description ==
 
 Facilitated Routines brings together useful routines for sites that publish a lot of content.
+* Technical SEO automation
+* Identify and remove broken links with one click
 * Renames the featured image file to the title slug when publishing or updating.
 * Bulk renames featured images.
 * Cleans unused media with protection for site logo and icon.

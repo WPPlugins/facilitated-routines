@@ -61,7 +61,11 @@ jQuery(function($){
                 if(d.items && $list){ 
                     if(d.items.length && $list.is(':hidden')){ 
                         $list.prev('h3').show(); 
-                        $list.show(); 
+                        $list.show();
+                        // Show "Remove all" button for broken links
+                        if($list.attr('id') === 'fr-broken-links-list') {
+                            $('#fr-broken-links-remove-all').show();
+                        }
                     } 
                     d.items.forEach(function(it){ 
                         $list.append('<li class="fr-list-item">' + it + '</li>');
@@ -121,6 +125,10 @@ jQuery(function($){
     $('#fr-broken-run').on('click', function(e){ e.preventDefault(); r4.start($(this), $('#fr-broken-progress'), $('#fr-broken-bar'), $('#fr-broken-stats'), $('#fr-broken-list')); });
     const r5 = new runner({ prepare:'faciro_settings_prepare_broken_fix_all', process:'faciro_settings_process_broken_fix_all', noncePrepare:FACIROI18N.noncePrepareBfixAll, nonceProcess:FACIROI18N.nonceProcessBfixAll });
     $('#fr-bfix-run').on('click', function(e){ e.preventDefault(); r5.start($(this), $('#fr-bfix-progress'), $('#fr-bfix-bar'), $('#fr-bfix-stats')); });
+    const r6 = new runner({ prepare:'faciro_settings_prepare_broken_links', process:'faciro_settings_process_broken_links', noncePrepare:FACIROI18N.noncePrepareBrokenLinks, nonceProcess:FACIROI18N.nonceProcessBrokenLinks });
+    $('#fr-broken-links-run').on('click', function(e){ e.preventDefault(); r6.start($(this), $('#fr-broken-links-progress'), $('#fr-broken-links-bar'), $('#fr-broken-links-stats'), $('#fr-broken-links-list')); });
+    const r7 = new runner({ prepare:'faciro_settings_prepare_remove_all_broken_links', process:'faciro_settings_process_remove_all_broken_links', noncePrepare:FACIROI18N.noncePrepareRemoveAllBrokenLinks, nonceProcess:FACIROI18N.nonceProcessRemoveAllBrokenLinks });
+    $('#fr-broken-links-remove-all-btn').on('click', function(e){ e.preventDefault(); r7.start($(this), $('#fr-broken-links-remove-all-progress'), $('#fr-broken-links-remove-all-bar'), $('#fr-broken-links-remove-all-stats')); });
     $('#fr-broken-list').on('click','.fr-fix-post', function(e){
         e.preventDefault();
         const $btn = $(this), postId = $btn.data('post');
@@ -453,8 +461,73 @@ jQuery(function($){
                 $btn.addClass('minimized');
                 $btn.text('+');
                 localStorage.setItem('fr_section_' + sectionId, 'minimized');
+        }
+    });
+    
+    // Show/hide "Remove all broken links" button
+    $('#fr-broken-links-list').on('DOMNodeInserted', function() {
+        if ($('#fr-broken-links-list li').length > 0) {
+            $('#fr-broken-links-remove-all').show();
+        }
+    });
+    
+    // Remove individual broken link
+    $('#fr-broken-links-list').on('click', '.fr-remove-broken-link', function(e) {
+        e.preventDefault();
+        const $btn = $(this);
+        const linkData = $btn.data('link');
+        const originalText = $btn.text();
+        
+        // Validate linkData before sending
+        if (!linkData || typeof linkData !== 'object') {
+            showNotification('Dados do link inválidos', 'error');
+            return;
+        }
+        
+        $btn.prop('disabled', true);
+        $btn.html('⏳ Removendo...');
+        
+        $.post(FACIROI18N.ajaxUrl, {
+            action: 'faciro_settings_remove_broken_link',
+            _ajax_nonce: FACIROI18N.nonceRemoveBrokenLink,
+            link_data: JSON.stringify(linkData)
+        })
+        .done(function(resp) {
+            if (resp && resp.success) {
+                $btn.html('✅ Removido');
+                $btn.addClass('fr-fixed');
+                showNotification('Link quebrado removido com sucesso!', 'success');
+                setTimeout(() => {
+                    $btn.closest('li').fadeOut(300, function() {
+                        $(this).remove();
+                        // Hide "Remove all" button if no more links
+                        if ($('#fr-broken-links-list li').length === 0) {
+                            $('#fr-broken-links-remove-all').hide();
+                        }
+                    });
+                }, 1500);
+            } else {
+                $btn.html('❌ Erro');
+                $btn.addClass('fr-error');
+                showNotification('Erro ao remover link: ' + (resp.data?.message || 'Erro desconhecido'), 'error');
+                setTimeout(() => {
+                    $btn.html(originalText);
+                    $btn.removeClass('fr-error');
+                    $btn.prop('disabled', false);
+                }, 2000);
             }
+        })
+        .fail(function() {
+            $btn.html('❌ Erro');
+            $btn.addClass('fr-error');
+            showNotification('Erro de conexão ao remover link.', 'error');
+            setTimeout(() => {
+                $btn.html(originalText);
+                $btn.removeClass('fr-error');
+                $btn.prop('disabled', false);
+            }, 2000);
         });
+    });
         
         // Initialize section states - all minimized by default
         $('.fr-minimize-btn').each(function() {
