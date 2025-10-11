@@ -11,9 +11,6 @@ add_action( 'admin_init', function(){
     register_setting( 'faciro_settings', 'faciro_create_thumbs',      array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
     register_setting( 'faciro_settings', 'faciro_enable_optimize',    array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
     register_setting( 'faciro_settings', 'faciro_enable_webp',        array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings', 'faciro_fill_image_title',   array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings', 'faciro_fill_image_description', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings', 'faciro_fill_image_caption', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
 
     register_setting( 'faciro_settings_wp', 'faciro_hide_wp_version', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
     register_setting( 'faciro_settings_wp', 'faciro_disable_heartbeat', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
@@ -548,16 +545,6 @@ add_action( 'admin_enqueue_scripts', function( $hook ){
             line-height: 1.4;
         }
         
-        /* Sitemap Dependent Options */
-        .fr-sitemap-dependent {
-            transition: all 0.3s ease;
-            opacity: 0.7;
-        }
-        
-        .fr-sitemap-dependent:not([style*="display: none"]) {
-            opacity: 1;
-        }
-        
         /* Improved Grid Layout */
         .fr-grid label {
             display: flex;
@@ -628,7 +615,6 @@ function faciro_render_settings_page(){
     if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
     <div class="wrap">
         <h1>
-            <span style="display: inline-block; margin-right: 12px;">🚀</span>
             <?php echo esc_html__( 'Facilitated Routines', 'facilitated-routines' ); ?>
             <span style="display: block; font-size: 16px; font-weight: 400; margin-top: 8px; opacity: 0.9;">
                 <?php echo esc_html__( 'Automate repetitive tasks and optimize your WordPress', 'facilitated-routines' ); ?>
@@ -705,21 +691,13 @@ function faciro_render_settings_page(){
                     <div class="fr-grid">
                         <label>
                             <input type="hidden" name="faciro_sitemap_enabled" value="0">
-                            <input type="checkbox" name="faciro_sitemap_enabled" id="faciro_sitemap_enabled" value="1" <?php checked(1,(int)get_option('faciro_sitemap_enabled',0)); ?> />
+                            <input type="checkbox" name="faciro_sitemap_enabled" value="1" <?php checked(1,(int)get_option('faciro_sitemap_enabled',0)); ?> />
                             <div>
                                 <strong><?php esc_html_e('Enable sitemaps','facilitated-routines'); ?></strong>
                                 <br><small><?php esc_html_e('Enables the generation of XML sitemaps.','facilitated-routines'); ?></small>
                             </div>
                         </label>
                         <label>
-                            <input type="hidden" name="faciro_robots_txt_enabled" value="0">
-                            <input type="checkbox" name="faciro_robots_txt_enabled" value="1" <?php checked(1,(int)get_option('faciro_robots_txt_enabled',0)); ?> />
-                            <div>
-                                <strong><?php esc_html_e('Enable robots.txt','facilitated-routines'); ?></strong>
-                                <br><small><?php esc_html_e('Automatically generates a robots.txt file with SEO settings.','facilitated-routines'); ?></small>
-                            </div>
-                        </label>
-                        <label class="fr-sitemap-dependent" style="display: none;">
                             <input type="hidden" name="faciro_sitemap_posts" value="0">
                             <input type="checkbox" name="faciro_sitemap_posts" value="1" <?php checked(1,(int)get_option('faciro_sitemap_posts',1)); ?> />
                             <div>
@@ -727,7 +705,7 @@ function faciro_render_settings_page(){
                                 <br><small><?php esc_html_e('Generate sitemap for blog posts.','facilitated-routines'); ?></small>
                             </div>
                         </label>
-                        <label class="fr-sitemap-dependent" style="display: none;">
+                        <label>
                             <input type="hidden" name="faciro_sitemap_pages" value="0">
                             <input type="checkbox" name="faciro_sitemap_pages" value="1" <?php checked(1,(int)get_option('faciro_sitemap_pages',1)); ?> />
                             <div>
@@ -735,7 +713,7 @@ function faciro_render_settings_page(){
                                 <br><small><?php esc_html_e('Generate sitemap for static pages.','facilitated-routines'); ?></small>
                             </div>
                         </label>
-                        <label class="fr-sitemap-dependent" style="display: none;">
+                        <label>
                             <input type="hidden" name="faciro_sitemap_authors" value="0">
                             <input type="checkbox" name="faciro_sitemap_authors" value="1" <?php checked(1,(int)get_option('faciro_sitemap_authors',1)); ?> />
                             <div>
@@ -743,7 +721,7 @@ function faciro_render_settings_page(){
                                 <br><small><?php esc_html_e('Generate sitemap for author pages.','facilitated-routines'); ?></small>
                             </div>
                         </label>
-                        <label class="fr-sitemap-dependent" style="display: none;">
+                        <label>
                             <input type="hidden" name="faciro_sitemap_news" value="0">
                             <input type="checkbox" name="faciro_sitemap_news" value="1" <?php checked(1,(int)get_option('faciro_sitemap_news',1)); ?> />
                             <div>
@@ -751,18 +729,231 @@ function faciro_render_settings_page(){
                                 <br><small><?php esc_html_e('Generate news sitemap for recent posts (last 2 days).','facilitated-routines'); ?></small>
                             </div>
                         </label>
-                        <label class="fr-sitemap-dependent" style="display: none;">
-                            <input type="hidden" name="faciro_sitemap_custom_posts" value="0">
-                            <input type="checkbox" name="faciro_sitemap_custom_posts" value="1" <?php checked(1,(int)get_option('faciro_sitemap_custom_posts',1)); ?> />
-                            <div>
-                                <strong><?php esc_html_e('Include custom post types','facilitated-routines'); ?></strong>
-                                <br><small><?php esc_html_e('Generate sitemaps for custom post types.','facilitated-routines'); ?></small>
-                            </div>
-                        </label>
+                        <?php
+                        // Obter todos os custom post types ativos
+                        $custom_post_types = get_post_types( array( 'public' => true, '_builtin' => false ), 'objects' );
+                        foreach ( $custom_post_types as $post_type ) {
+                            $option_name = 'faciro_sitemap_' . $post_type->name;
+                            $label = $post_type->labels->name;
+                            /* translators: %s: Custom post type name */
+                            $description = sprintf( __( 'Generate sitemap for %s.', 'facilitated-routines' ), strtolower( $label ) );
+                            ?>
+                            <label>
+                                <input type="hidden" name="<?php echo esc_attr( $option_name ); ?>" value="0">
+                                <input type="checkbox" name="<?php echo esc_attr( $option_name ); ?>" value="1" <?php checked(1,(int)get_option($option_name,1)); ?> />
+                                <div>
+                                    <?php /* translators: %s: Custom post type name */ ?>
+                                    <strong><?php echo esc_html( sprintf( __( 'Include %s', 'facilitated-routines' ), strtolower( $label ) ) ); ?></strong>
+                                    <br><small><?php echo esc_html( $description ); ?></small>
+                                </div>
+                            </label>
+                            <?php
+                        }
+                        
+                        // Obter todas as taxonomias ativas
+                        $taxonomies = get_taxonomies( array( 'public' => true ), 'objects' );
+                        foreach ( $taxonomies as $taxonomy ) {
+                            $option_name = 'faciro_sitemap_' . $taxonomy->name;
+                            $label = $taxonomy->labels->name;
+                            /* translators: %s: Taxonomy name */
+                            $description = sprintf( __( 'Generate sitemap for %s.', 'facilitated-routines' ), strtolower( $label ) );
+                            ?>
+                            <label>
+                                <input type="hidden" name="<?php echo esc_attr( $option_name ); ?>" value="0">
+                                <input type="checkbox" name="<?php echo esc_attr( $option_name ); ?>" value="1" <?php checked(1,(int)get_option($option_name,1)); ?> />
+                                <div>
+                                    <?php /* translators: %s: Taxonomy name */ ?>
+                                    <strong><?php echo esc_html( sprintf( __( 'Include %s', 'facilitated-routines' ), strtolower( $label ) ) ); ?></strong>
+                                    <br><small><?php echo esc_html( $description ); ?></small>
+                                </div>
+                            </label>
+                            <?php
+                        }
+                        ?>
                     </div>
                     <?php submit_button( esc_html__( 'Save sitemap settings', 'facilitated-routines' ) ); ?>
                 </form>
                 
+            </div>
+            
+            <div class="fr-card">
+                <h2><?php echo esc_html__( 'robots.txt', 'facilitated-routines' ); ?></h2>
+                <p><?php echo esc_html__( 'Create or edit the robots.txt file for your website. This file tells search engines how to crawl your site.', 'facilitated-routines' ); ?></p>
+                <form id="robots-form" method="post" action="">
+                    <?php wp_nonce_field( 'faciro_robots_save', 'faciro_robots_nonce' ); ?>
+                    <div style="margin-bottom: 20px;">
+                        <textarea 
+                            id="robots-content" 
+                            name="robots_content" 
+                            rows="10" 
+                            style="width: 100%; font-family: monospace; font-size: 14px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; resize: vertical;"
+                            placeholder="<?php esc_attr_e( 'Enter robots.txt content here...', 'facilitated-routines' ); ?>"
+                        ><?php echo esc_textarea( faciro_get_robots_content() ); ?></textarea>
+                    </div>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button type="submit" name="save_robots" class="button button-primary">
+                            <?php echo esc_html__( 'Save', 'facilitated-routines' ); ?>
+                        </button>
+                        <button type="submit" name="default_robots" class="button button-secondary">
+                            <?php echo esc_html__( 'Default', 'facilitated-routines' ); ?>
+                        </button>
+                    </div>
+                </form>
+                
+                <?php
+                // Processar formulário
+                if ( isset( $_POST['save_robots'] ) || isset( $_POST['default_robots'] ) ) {
+                    if ( isset( $_POST['faciro_robots_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['faciro_robots_nonce'] ) ), 'faciro_robots_save' ) ) {
+                        if ( current_user_can( 'manage_options' ) ) {
+                            if ( isset( $_POST['default_robots'] ) ) {
+                                // Conteúdo padrão
+                                $default_content = "User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: " . home_url( '/sitemap-index.xml' );
+                                
+                                // Criar/atualizar arquivo robots.txt na raiz
+                                if ( faciro_create_robots_txt( $default_content ) ) {
+                                    echo '<div class="notice notice-success"><p>' . esc_html__( 'robots.txt created with default content.', 'facilitated-routines' ) . '</p></div>';
+                                    // Atualizar textarea sem reload
+                                    echo '<script>document.getElementById("robots-content").value = ' . json_encode( $default_content ) . ';</script>';
+                                } else {
+                                    echo '<div class="notice notice-error"><p>' . esc_html__( 'Error creating robots.txt file.', 'facilitated-routines' ) . '</p></div>';
+                                }
+                            } else {
+                                // Salvar conteúdo personalizado
+                                $content = isset( $_POST['robots_content'] ) ? sanitize_textarea_field( wp_unslash( $_POST['robots_content'] ) ) : '';
+                                
+                                // Criar/atualizar arquivo robots.txt na raiz
+                                if ( faciro_create_robots_txt( $content ) ) {
+                                    echo '<div class="notice notice-success"><p>' . esc_html__( 'robots.txt saved successfully.', 'facilitated-routines' ) . '</p></div>';
+                                    // Atualizar textarea sem reload
+                                    echo '<script>document.getElementById("robots-content").value = ' . json_encode( $content ) . ';</script>';
+                                } else {
+                                    echo '<div class="notice notice-error"><p>' . esc_html__( 'Error saving robots.txt file.', 'facilitated-routines' ) . '</p></div>';
+                                }
+                            }
+                        }
+                    }
+                }
+                ?>
+            </div>
+            
+            <div class="fr-card">
+                <h2><?php echo esc_html__( 'llms.txt', 'facilitated-routines' ); ?></h2>
+                <p><?php echo esc_html__( 'Create or edit the llms.txt file for your website. This file provides information about your site for AI models and language learning systems.', 'facilitated-routines' ); ?></p>
+                <form id="llms-form" method="post" action="">
+                    <?php wp_nonce_field( 'faciro_llms_save', 'faciro_llms_nonce' ); ?>
+                    <div style="margin-bottom: 20px;">
+                        <textarea 
+                            id="llms-content" 
+                            name="llms_content" 
+                            rows="15" 
+                            style="width: 100%; font-family: monospace; font-size: 14px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; resize: vertical;"
+                            placeholder="<?php esc_attr_e( 'Enter llms.txt content here...', 'facilitated-routines' ); ?>"
+                        ><?php echo esc_textarea( faciro_get_llms_content() ); ?></textarea>
+                    </div>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button type="submit" name="save_llms" class="button button-primary">
+                            <?php echo esc_html__( 'Save', 'facilitated-routines' ); ?>
+                        </button>
+                        <button type="submit" name="default_llms" class="button button-secondary">
+                            <?php echo esc_html__( 'Default', 'facilitated-routines' ); ?>
+                        </button>
+                    </div>
+                </form>
+                
+                <?php
+                // Processar formulário llms.txt
+                if ( isset( $_POST['save_llms'] ) || isset( $_POST['default_llms'] ) ) {
+                    if ( isset( $_POST['faciro_llms_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['faciro_llms_nonce'] ) ), 'faciro_llms_save' ) ) {
+                        if ( current_user_can( 'manage_options' ) ) {
+                            if ( isset( $_POST['default_llms'] ) ) {
+                                // Conteúdo padrão do llms.txt
+                                $site_name = get_bloginfo( 'name' );
+                                $site_description = get_bloginfo( 'description' );
+
+                                // Normalizar codificação UTF-8
+                                $site_name = mb_convert_encoding( $site_name, 'UTF-8', 'auto' );
+                                $site_description = mb_convert_encoding( $site_description, 'UTF-8', 'auto' );
+
+                                // Se não houver descrição, usar uma padrão
+                                if ( empty( $site_description ) ) {
+                                    $site_description = 'Portal de informações úteis para o dia a dia das pessoas';
+                                }
+
+                                $default_content = "# {$site_name}: {$site_description}\n\n";
+                                
+                                // Adicionar posts recentes
+                                $recent_posts = get_posts( array(
+                                    'numberposts' => 50,
+                                    'post_status' => 'publish',
+                                    'orderby' => 'date',
+                                    'order' => 'DESC'
+                                ) );
+                                
+                                if ( ! empty( $recent_posts ) ) {
+                                    $default_content .= "## Posts\n";
+                                    foreach ( $recent_posts as $post ) {
+                                        $excerpt = $post->post_excerpt ?: wp_trim_words( wp_strip_all_tags( $post->post_content ), 20 );
+                                        $excerpt = html_entity_decode( $excerpt, ENT_QUOTES, 'UTF-8' );
+                                        $excerpt = mb_convert_encoding( $excerpt, 'UTF-8', 'auto' );
+                                        $post_url = get_permalink( $post->ID );
+                                        $post_title = html_entity_decode( $post->post_title, ENT_QUOTES, 'UTF-8' );
+                                        $post_title = mb_convert_encoding( $post_title, 'UTF-8', 'auto' );
+                                        $default_content .= "- [{$post_title}]({$post_url}): {$excerpt}\n";
+                                    }
+                                    $default_content .= "\n";
+                                }
+                                
+                                // Adicionar páginas
+                                $pages = get_posts( array(
+                                    'post_type' => 'page',
+                                    'numberposts' => -1,
+                                    'post_status' => 'publish',
+                                    'orderby' => 'title',
+                                    'order' => 'ASC'
+                                ) );
+                                
+                                if ( ! empty( $pages ) ) {
+                                    $default_content .= "## Páginas\n";
+                                    foreach ( $pages as $page ) {
+                                        $excerpt = $page->post_excerpt ?: wp_trim_words( wp_strip_all_tags( $page->post_content ), 15 );
+                                        $excerpt = html_entity_decode( $excerpt, ENT_QUOTES, 'UTF-8' );
+                                        $excerpt = mb_convert_encoding( $excerpt, 'UTF-8', 'auto' );
+                                        $page_url = get_permalink( $page->ID );
+                                        $page_title = html_entity_decode( $page->post_title, ENT_QUOTES, 'UTF-8' );
+                                        $page_title = mb_convert_encoding( $page_title, 'UTF-8', 'auto' );
+                                        if ( $excerpt ) {
+                                            $default_content .= "- [{$page_title}]({$page_url}): {$excerpt}\n";
+                                        } else {
+                                            $default_content .= "- [{$page_title}]({$page_url})\n";
+                                        }
+                                    }
+                                }
+                                
+                                // Criar/atualizar arquivo llms.txt na raiz
+                                if ( faciro_create_llms_txt( $default_content ) ) {
+                                    echo '<div class="notice notice-success"><p>' . esc_html__( 'llms.txt created with default content.', 'facilitated-routines' ) . '</p></div>';
+                                    // Atualizar textarea sem reload
+                                    echo '<script>document.getElementById("llms-content").value = ' . json_encode( $default_content ) . ';</script>';
+                                } else {
+                                    echo '<div class="notice notice-error"><p>' . esc_html__( 'Error creating llms.txt file.', 'facilitated-routines' ) . '</p></div>';
+                                }
+                            } else {
+                                // Salvar conteúdo personalizado
+                                $content = isset( $_POST['llms_content'] ) ? sanitize_textarea_field( wp_unslash( $_POST['llms_content'] ) ) : '';
+                                
+                                // Criar/atualizar arquivo llms.txt na raiz
+                                if ( faciro_create_llms_txt( $content ) ) {
+                                    echo '<div class="notice notice-success"><p>' . esc_html__( 'llms.txt saved successfully.', 'facilitated-routines' ) . '</p></div>';
+                                    // Atualizar textarea sem reload
+                                    echo '<script>document.getElementById("llms-content").value = ' . json_encode( $content ) . ';</script>';
+                                } else {
+                                    echo '<div class="notice notice-error"><p>' . esc_html__( 'Error saving llms.txt file.', 'facilitated-routines' ) . '</p></div>';
+                                }
+                            }
+                        }
+                    }
+                }
+                ?>
             </div>
             
             <div class="fr-card">
@@ -823,7 +1014,7 @@ function faciro_render_settings_page(){
                             <input type="checkbox" name="faciro_fill_image_title" value="1" <?php checked(1,(int)get_option('faciro_fill_image_title',1)); ?> />
                             <div>
                                 <strong><?php esc_html_e('Fill image title','facilitated-routines'); ?></strong>
-                                <br><small><?php esc_html_e('Automatically fills the image title field with the post title when renaming images.','facilitated-routines'); ?></small>
+                                <br><small><?php esc_html_e('Automatically fills the image title with the post title when renaming images.','facilitated-routines'); ?></small>
                             </div>
                         </label>
                         <label>
@@ -831,15 +1022,7 @@ function faciro_render_settings_page(){
                             <input type="checkbox" name="faciro_fill_image_description" value="1" <?php checked(1,(int)get_option('faciro_fill_image_description',1)); ?> />
                             <div>
                                 <strong><?php esc_html_e('Fill image description','facilitated-routines'); ?></strong>
-                                <br><small><?php esc_html_e('Automatically fills the image description field with the post excerpt or content.','facilitated-routines'); ?></small>
-                            </div>
-                        </label>
-                        <label>
-                            <input type="hidden" name="faciro_fill_image_caption" value="0">
-                            <input type="checkbox" name="faciro_fill_image_caption" value="1" <?php checked(1,(int)get_option('faciro_fill_image_caption',1)); ?> />
-                            <div>
-                                <strong><?php esc_html_e('Fill image caption','facilitated-routines'); ?></strong>
-                                <br><small><?php esc_html_e('Automatically fills the image caption field with the post excerpt.','facilitated-routines'); ?></small>
+                                <br><small><?php esc_html_e('Automatically fills the image description with the post title when renaming images.','facilitated-routines'); ?></small>
                             </div>
                         </label>
                     </div>
@@ -855,23 +1038,23 @@ function faciro_render_settings_page(){
                     <div class="fr-grid">
                         <?php
                         $opts = array(
-                            'faciro_hide_wp_version' => array( __( 'Hide WordPress version', 'facilitated-routines' ), __( 'Hides the WordPress version from the source code', 'facilitated-routines' ) ),
-                            'faciro_disable_heartbeat' => array( __( 'Disable Heartbeat', 'facilitated-routines' ), __( 'Disables Heartbeat to reduce AJAX requests', 'facilitated-routines' ) ),
-                            'faciro_disable_dashicons_front' => array( __( 'Disable Dashicons on the front end', 'facilitated-routines' ), __( 'Removes Dashicons from frontend for better performance', 'facilitated-routines' ) ),
-                            'faciro_remove_shortlink' => array( __( 'Remove Shortlink', 'facilitated-routines' ), __( 'Removes WordPress shortlink functionality', 'facilitated-routines' ) ),
-                            'faciro_disable_embed' => array( __( 'Disable Embed', 'facilitated-routines' ), __( 'Disables WordPress embed functionality', 'facilitated-routines' ) ),
-                            'faciro_disable_xmlrpc' => array( __( 'Disable XML-RPC', 'facilitated-routines' ), __( 'Disables XML-RPC for enhanced security', 'facilitated-routines' ) ),
-                            'faciro_remove_rsd' => array( __( 'Remove RSD links', 'facilitated-routines' ), __( 'Removes RSD (Really Simple Discovery) links', 'facilitated-routines' ) ),
-                            'faciro_remove_fse_global_styles' => array( __( 'Remove FSE Global Styles', 'facilitated-routines' ), __( 'Removes Full Site Editing global styles', 'facilitated-routines' ) ),
-                            'faciro_remove_emojis' => array( __( 'Remove emoticon scripts', 'facilitated-routines' ), __( 'Removes WordPress emoji scripts', 'facilitated-routines' ) ),
-                            'faciro_remove_header_info' => array( __( 'Header cleanup', 'facilitated-routines' ), __( 'Cleans unnecessary header information', 'facilitated-routines' ) ),
-                            'faciro_strip_version_assets' => array( __( 'Strip version from assets', 'facilitated-routines' ), __( 'Removes version from CSS and JS files', 'facilitated-routines' ) ),
-                            'faciro_hide_login_errors' => array( __( 'Hide login errors', 'facilitated-routines' ), __( 'Hides login errors for enhanced security', 'facilitated-routines' ) ),
-                            'faciro_disable_feeds' => array( __( 'Disable all RSS and Atom feeds', 'facilitated-routines' ), __( 'Disables all RSS and Atom feeds', 'facilitated-routines' ) ),
-                            'faciro_hide_admin_bar' => array( __( 'Hide admin bar on the front end', 'facilitated-routines' ), __( 'Hides admin bar on the frontend', 'facilitated-routines' ) ),
-                            'faciro_prevent_multisite_signup' => array( __( 'Prevent multisite signup page', 'facilitated-routines' ), __( 'Prevents multisite signup page', 'facilitated-routines' ) ),
-                            'faciro_remove_x_pingback' => array( __( 'Remove X-Pingback header', 'facilitated-routines' ), __( 'Removes X-Pingback header', 'facilitated-routines' ) ),
-                            'faciro_disable_rankmath_sitemap_cache' => array( __( 'Disable Rank Math sitemap cache', 'facilitated-routines' ), __( 'Disables Rank Math sitemap cache', 'facilitated-routines' ) ),
+                            'faciro_hide_wp_version' => array( 'Hide WordPress version', 'Hides the WordPress version from the source code' ),
+                            'faciro_disable_heartbeat' => array( 'Disable Heartbeat', 'Disables Heartbeat to reduce AJAX requests' ),
+                            'faciro_disable_dashicons_front' => array( 'Disable Dashicons on the front end', 'Removes Dashicons from frontend for better performance' ),
+                            'faciro_remove_shortlink' => array( 'Remove Shortlink', 'Removes WordPress shortlink functionality' ),
+                            'faciro_disable_embed' => array( 'Disable Embed', 'Disables WordPress embed functionality' ),
+                            'faciro_disable_xmlrpc' => array( 'Disable XML-RPC', 'Disables XML-RPC for enhanced security' ),
+                            'faciro_remove_rsd' => array( 'Remove RSD links', 'Removes RSD (Really Simple Discovery) links' ),
+                            'faciro_remove_fse_global_styles' => array( 'Remove FSE Global Styles', 'Removes Full Site Editing global styles' ),
+                            'faciro_remove_emojis' => array( 'Remove emoticon scripts', 'Removes WordPress emoji scripts' ),
+                            'faciro_remove_header_info' => array( 'Header cleanup', 'Cleans unnecessary header information' ),
+                            'faciro_strip_version_assets' => array( 'Strip version from assets', 'Removes version from CSS and JS files' ),
+                            'faciro_hide_login_errors' => array( 'Hide login errors', 'Hides login errors for enhanced security' ),
+                            'faciro_disable_feeds' => array( 'Disable all RSS and Atom feeds', 'Disables all RSS and Atom feeds' ),
+                            'faciro_hide_admin_bar' => array( 'Hide admin bar on the front end', 'Hides admin bar on the frontend' ),
+                            'faciro_prevent_multisite_signup' => array( 'Prevent multisite signup page', 'Prevents multisite signup page' ),
+                            'faciro_remove_x_pingback' => array( 'Remove X-Pingback header', 'Removes X-Pingback header' ),
+                            'faciro_disable_rankmath_sitemap_cache' => array( 'Disable Rank Math sitemap cache', 'Disables Rank Math sitemap cache' ),
                         );
                         foreach ( $opts as $k => $data ) {
                             $label = is_array($data) ? $data[0] : $data;

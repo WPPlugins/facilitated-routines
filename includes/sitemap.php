@@ -43,6 +43,16 @@ add_action( 'admin_init', function() {
             'sanitize_callback' => $sanitize
         ) );
     }
+
+    // Registrar opções para taxonomias dinamicamente
+    $taxonomies = get_taxonomies( array( 'public' => true ), 'objects' );
+    foreach ( $taxonomies as $taxonomy ) {
+        register_setting( 'faciro_settings_sitemap', 'faciro_sitemap_' . $taxonomy->name, array(
+            'type' => 'boolean',
+            'default' => 1,
+            'sanitize_callback' => $sanitize
+        ) );
+    }
 } );
 
 
@@ -283,58 +293,35 @@ function faciro_generate_sitemap_index() {
         }
     }
 
-    // --- Categories ---
-    $type = 'category';
-    // CORREÇÃO: Usando count( get_terms() ) para evitar o aviso de deprecação do wp_count_terms.
-    $category_count = count( get_terms( array( 
-        'taxonomy' => $type, 
-        'hide_empty' => false, 
-        'cache_domain' => 'not-cached',
-        'fields' => 'ids' // Otimização para contagem
-    ) ) ); 
-    
-    if ( $category_count > 0 ) {
-        $pages = ceil( $category_count / $per_page );
+    // --- Taxonomias ---
+    $taxonomies = get_taxonomies( array( 'public' => true ), 'objects' );
+    foreach ( $taxonomies as $taxonomy ) {
+        $type = $taxonomy->name;
+        $option_name = 'faciro_sitemap_' . $type;
+        if ( get_option( $option_name, 1 ) ) {
+            $term_count = count( get_terms( array( 
+                'taxonomy' => $type, 
+                'hide_empty' => false, 
+                'cache_domain' => 'not-cached',
+                'fields' => 'ids' // Otimização para contagem
+            ) ) ); 
+            
+            if ( $term_count > 0 ) {
+                $pages = ceil( $term_count / $per_page );
 
-        if ( $pages == 1 ) {
-            $sitemaps[] = array(
-                'loc' => home_url( '/sitemap-' . $type . '.xml' ),
-                'lastmod' => faciro_get_last_modified( 'post' )
-            );
-        } else {
-            for ( $i = 1; $i <= $pages; $i++ ) {
-                $sitemaps[] = array(
-                    'loc' => home_url( '/sitemap-' . $type . $i . '.xml' ),
-                    'lastmod' => faciro_get_last_modified( 'post' )
-                );
-            }
-        }
-    }
-
-    // --- Tags ---
-    $type = 'post_tag';
-    // CORREÇÃO: Usando count( get_terms() ) para evitar o aviso de deprecação do wp_count_terms.
-    $tag_count = count( get_terms( array( 
-        'taxonomy' => $type, 
-        'hide_empty' => false, 
-        'cache_domain' => 'not-cached',
-        'fields' => 'ids' // Otimização para contagem
-    ) ) ); 
-    
-    if ( $tag_count > 0 ) {
-        $pages = ceil( $tag_count / $per_page );
-
-        if ( $pages == 1 ) {
-            $sitemaps[] = array(
-                'loc' => home_url( '/sitemap-' . $type . '.xml' ),
-                'lastmod' => faciro_get_last_modified( 'post' )
-            );
-        } else {
-            for ( $i = 1; $i <= $pages; $i++ ) {
-                $sitemaps[] = array(
-                    'loc' => home_url( '/sitemap-' . $type . $i . '.xml' ),
-                    'lastmod' => faciro_get_last_modified( 'post' )
-                );
+                if ( $pages == 1 ) {
+                    $sitemaps[] = array(
+                        'loc' => home_url( '/sitemap-' . $type . '.xml' ),
+                        'lastmod' => faciro_get_last_modified( 'post' )
+                    );
+                } else {
+                    for ( $i = 1; $i <= $pages; $i++ ) {
+                        $sitemaps[] = array(
+                            'loc' => home_url( '/sitemap-' . $type . $i . '.xml' ),
+                            'lastmod' => faciro_get_last_modified( 'post' )
+                        );
+                    }
+                }
             }
         }
     }
@@ -405,14 +392,15 @@ function faciro_generate_sitemap( $type, $page = 1 ) {
             if ( ! get_option( 'faciro_sitemap_news', 1 ) ) return '<?xml version="1.0" encoding="UTF-8"?><error>Sitemap not found</error>';
             $urls = faciro_get_news_urls( $page );
             break;
-        case 'category':
-            $urls = faciro_get_taxonomy_urls( 'category', $page );
-            break;
-        case 'post_tag':
-            $urls = faciro_get_taxonomy_urls( 'post_tag', $page );
-            break;
         default:
-            if ( post_type_exists( $type ) ) {
+            // Verificar se é uma taxonomia
+            if ( taxonomy_exists( $type ) ) {
+                $option_name = 'faciro_sitemap_' . $type;
+                if ( ! get_option( $option_name, 1 ) ) return '<?xml version="1.0" encoding="UTF-8"?><error>Sitemap not found</error>';
+                $urls = faciro_get_taxonomy_urls( $type, $page );
+            }
+            // Verificar se é um custom post type
+            elseif ( post_type_exists( $type ) ) {
                 $option_name = 'faciro_sitemap_' . $type;
                 if ( ! get_option( $option_name, 1 ) ) return '<?xml version="1.0" encoding="UTF-8"?><error>Sitemap not found</error>';
                 $urls = faciro_get_post_urls( $type, $page );

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Facilitated Routines
  * Description: Optimizes images on demand and generates webp files to improve SEO. Security tweaks, media cleanup, and more.
- * Version:     2.6.33
+ * Version:     2.6.34
  * Author:      Lucas Ferraz SEO
  * Author URI:  https://lucasferrazseo.com
  * Requires at least: 6.8
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 define( 'FACIRO_MIN_WP',  '6.8' );
 define( 'FACIRO_MIN_PHP', '8.0' );
-define( 'FACIRO_VERSION', '2.6.33' );
+define( 'FACIRO_VERSION', '2.6.34' );
 define( 'FACIRO_FILE', __FILE__ );
 define( 'FACIRO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FACIRO_URL', plugin_dir_url( __FILE__ ) );
@@ -27,6 +27,130 @@ function faciro_requirements_met() {
     if ( isset( $wp_version ) && version_compare( $wp_version, FACIRO_MIN_WP, '<' ) ) { return false; }
     return true;
 }
+/**
+ * Copia arquivos de tradução para a pasta wp-content/languages/plugins/
+ */
+function faciro_copy_translation_files() {
+    $source_dir = FACIRO_DIR . 'languages/';
+    $target_dir = WP_CONTENT_DIR . '/languages/plugins/';
+    
+    // Criar diretório de destino se não existir
+    if ( ! file_exists( $target_dir ) ) {
+        wp_mkdir_p( $target_dir );
+    }
+    
+    // Verificar se o diretório de origem existe
+    if ( ! file_exists( $source_dir ) ) {
+        return false;
+    }
+    
+    // Obter lista de arquivos de tradução (.mo e .po)
+    $translation_files = array_merge(
+        glob( $source_dir . '*.mo' ),
+        glob( $source_dir . '*.po' )
+    );
+    
+    $copied_count = 0;
+    
+    foreach ( $translation_files as $file ) {
+        $filename = basename( $file );
+        $target_file = $target_dir . $filename;
+        
+        // Copiar arquivo se o arquivo de destino não existir ou for mais antigo
+        if ( ! file_exists( $target_file ) || filemtime( $file ) > filemtime( $target_file ) ) {
+            if ( copy( $file, $target_file ) ) {
+                $copied_count++;
+            }
+        }
+    }
+    
+    return $copied_count;
+}
+
+/**
+ * Lê o conteúdo atual do arquivo robots.txt diretamente do servidor
+ */
+function faciro_get_robots_content() {
+    $robots_file = ABSPATH . 'robots.txt';
+    
+    if ( file_exists( $robots_file ) && is_readable( $robots_file ) ) {
+        $content = file_get_contents( $robots_file );
+        // Garantir que retorna string mesmo se file_get_contents falhar
+        return $content !== false ? $content : '';
+    }
+    
+    return '';
+}
+
+/**
+ * Cria ou atualiza o arquivo robots.txt na raiz do WordPress
+ */
+function faciro_create_robots_txt( $content ) {
+    $robots_file = ABSPATH . 'robots.txt';
+    
+    // Criar arquivo robots.txt
+    $result = file_put_contents( $robots_file, $content, LOCK_EX );
+    
+    if ( $result !== false ) {
+        // Verificar se o arquivo foi criado corretamente
+        if ( file_exists( $robots_file ) && filesize( $robots_file ) > 0 ) {
+            return true;
+        }
+    }
+    
+    return false;
+}
+
+/**
+ * Lê o conteúdo atual do arquivo llms.txt diretamente do servidor
+ */
+function faciro_get_llms_content() {
+    $llms_file = ABSPATH . 'llms.txt';
+
+    if ( file_exists( $llms_file ) && is_readable( $llms_file ) ) {
+        $content = file_get_contents( $llms_file );
+        
+        if ( $content !== false ) {
+            // Remover BOM UTF-8 se presente
+            if ( substr( $content, 0, 3 ) === "\xEF\xBB\xBF" ) {
+                $content = substr( $content, 3 );
+            }
+            
+            // Garantir codificação UTF-8
+            $content = mb_convert_encoding( $content, 'UTF-8', 'auto' );
+            
+            return $content;
+        }
+    }
+
+    return '';
+}
+
+/**
+ * Cria ou atualiza o arquivo llms.txt na raiz do WordPress
+ */
+function faciro_create_llms_txt( $content ) {
+    $llms_file = ABSPATH . 'llms.txt';
+
+    // Garantir que o conteúdo está em UTF-8
+    $content = mb_convert_encoding( $content, 'UTF-8', 'auto' );
+    
+    // Adicionar BOM UTF-8 para garantir codificação correta
+    $utf8_content = "\xEF\xBB\xBF" . $content;
+
+    // Criar arquivo llms.txt com codificação UTF-8
+    $result = file_put_contents( $llms_file, $utf8_content, LOCK_EX );
+
+    if ( $result !== false ) {
+        // Verificar se o arquivo foi criado corretamente
+        if ( file_exists( $llms_file ) && filesize( $llms_file ) > 0 ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 function faciro_activation_check() {
     if ( ! faciro_requirements_met() ) {
         if ( function_exists( 'deactivate_plugins' ) ) { deactivate_plugins( plugin_basename( __FILE__ ) ); }
@@ -70,10 +194,30 @@ function faciro_activation_check() {
         );
     }
     
+    // Copiar arquivos de tradução
+    faciro_copy_translation_files();
+    
     // Flush rewrite rules na ativação do plugin
     flush_rewrite_rules();
 }
 register_activation_hook( __FILE__, 'faciro_activation_check' );
+
+// Hook para atualização do plugin
+add_action( 'upgrader_process_complete', function( $upgrader_object, $options ) {
+    // Verificar se é uma atualização de plugin
+    if ( $options['action'] === 'update' && $options['type'] === 'plugin' ) {
+        if ( isset( $options['plugins'] ) && is_array( $options['plugins'] ) ) {
+            foreach ( $options['plugins'] as $plugin ) {
+                if ( strpos( $plugin, 'facilitated-routines' ) !== false ) {
+                    // Copiar arquivos de tradução na atualização
+                    faciro_copy_translation_files();
+                    break;
+                }
+            }
+        }
+    }
+}, 10, 2 );
+
 
 if ( ! faciro_requirements_met() ) { return; }
 
