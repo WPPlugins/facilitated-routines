@@ -425,4 +425,66 @@ jQuery(function($){
     $(document).ready(function() {
         toggleSitemapDependentOptions();
     });
+    
+    // Minimize/Expand section functionality
+    function initMinimizeFunctionality() {
+        // Event delegation for minimize buttons
+        $(document).off('click', '.fr-minimize-btn').on('click', '.fr-minimize-btn', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const $btn = $(this);
+            const sectionId = $btn.data('section');
+            const $content = $('#' + sectionId + '-content');
+            
+            if ($content.length === 0) {
+                return;
+            }
+            
+            if ($content.hasClass('minimized')) {
+                // Expand section
+                $content.removeClass('minimized');
+                $btn.removeClass('minimized');
+                $btn.text('−');
+                localStorage.setItem('fr_section_' + sectionId, 'expanded');
+            } else {
+                // Minimize section
+                $content.addClass('minimized');
+                $btn.addClass('minimized');
+                $btn.text('+');
+                localStorage.setItem('fr_section_' + sectionId, 'minimized');
+            }
+        });
+        
+        // Initialize section states - all minimized by default
+        $('.fr-minimize-btn').each(function() {
+            const $btn = $(this);
+            const sectionId = $btn.data('section');
+            const $content = $('#' + sectionId + '-content');
+            const savedState = localStorage.getItem('fr_section_' + sectionId);
+            
+            // If no saved state exists, minimize by default
+            if (savedState === null) {
+                $content.addClass('minimized');
+                $btn.addClass('minimized');
+                $btn.text('+');
+                localStorage.setItem('fr_section_' + sectionId, 'minimized');
+            } else if (savedState === 'minimized') {
+                $content.addClass('minimized');
+                $btn.addClass('minimized');
+                $btn.text('+');
+            }
+            // If savedState === 'expanded', leave as is (expanded)
+        });
+    }
+    
+    // Initialize when document is ready
+    $(document).ready(function() {
+        initMinimizeFunctionality();
+    });
+    
+    // Also initialize after a short delay to ensure all elements are loaded
+    setTimeout(function() {
+        initMinimizeFunctionality();
+    }, 500);
 });

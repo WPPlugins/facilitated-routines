@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Facilitated Routines
  * Description: Optimizes images on demand and generates webp files to improve SEO. Security tweaks, media cleanup, and more.
- * Version:     2.6.34
+ * Version:     2.6.35
  * Author:      Lucas Ferraz SEO
  * Author URI:  https://lucasferrazseo.com
  * Requires at least: 6.8
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 define( 'FACIRO_MIN_WP',  '6.8' );
 define( 'FACIRO_MIN_PHP', '8.0' );
-define( 'FACIRO_VERSION', '2.6.34' );
+define( 'FACIRO_VERSION', '2.6.35' );
 define( 'FACIRO_FILE', __FILE__ );
 define( 'FACIRO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FACIRO_URL', plugin_dir_url( __FILE__ ) );
@@ -179,6 +179,7 @@ function faciro_activation_check() {
         'includes/wp-hardening.php',
         'includes/security.php',
         'includes/sitemap.php',
+        'includes/technical-seo.php',
         'includes/ui.js',
     );
     $missing = array();
@@ -294,6 +295,7 @@ add_action( 'plugins_loaded', function(){
     faciro_safe_include( 'includes/wp-hardening.php', 'WordPress hardening' );
     faciro_safe_include( 'includes/security.php', 'Security' );
     faciro_safe_include( 'includes/sitemap.php', 'Sitemap' );
+    faciro_safe_include( 'includes/technical-seo.php', 'Technical SEO' );
 }, 12 );
 
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function( $links ){
