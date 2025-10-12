@@ -560,4 +560,249 @@ jQuery(function($){
     setTimeout(function() {
         initMinimizeFunctionality();
     }, 500);
+    
+    // 404 Monitor functionality
+    let current404Page = 1;
+    let total404Pages = 1;
+    
+    function load404Logs(page = 1) {
+        $('#fr-404-monitor-loading').show();
+        $('#fr-404-monitor-list').empty();
+        
+        $.ajax({
+            url: FACIROI18N.ajaxUrl,
+            type: 'POST',
+            data: {
+                action: 'faciro_get_404_logs',
+                nonce: FACIROI18N.nonce,
+                page: page,
+                per_page: 20
+            },
+            success: function(response) {
+                $('#fr-404-monitor-loading').hide();
+                
+                if (response.success) {
+                    display404Logs(response.data.logs);
+                    update404Pagination(response.data);
+                    update404Stats(response.data);
+                } else {
+                    showNotification('Erro ao carregar logs de 404: ' + response.data.message, 'error');
+                }
+            },
+            error: function() {
+                $('#fr-404-monitor-loading').hide();
+                showNotification('Erro ao carregar logs de 404', 'error');
+            }
+        });
+    }
+    
+    function display404Logs(logs) {
+        const $list = $('#fr-404-monitor-list');
+        $list.empty();
+        
+        if (logs.length === 0) {
+            $list.html('<div class="fr-no-items">ℹ️ Nenhum erro 404 encontrado.</div>');
+            return;
+        }
+        
+        logs.forEach(function(log) {
+            const $item = $('<div class="fr-404-log-item"></div>');
+            
+            const details = [
+                { label: 'Data/Hora', value: log.formatted_time },
+                { label: 'País', value: log.country || 'Unknown' },
+                { label: 'Acessos', value: log.count },
+                { label: 'Referer', value: log.referer || 'N/A' }
+            ];
+            
+            const detailsHtml = details.map(detail => 
+                `<div class="fr-404-log-detail">
+                    <strong>${detail.label}:</strong>
+                    <span>${detail.value}</span>
+                </div>`
+            ).join('');
+            
+            $item.html(`
+                <div class="fr-404-log-url">${log.url}</div>
+                <div class="fr-404-log-details">${detailsHtml}</div>
+                <div class="fr-404-log-actions">
+                    <button class="button button-small fr-delete-404-log" data-log-id="${log.id}">
+                        Deletar
+                    </button>
+                </div>
+            `);
+            
+            $list.append($item);
+        });
+    }
+    
+    function update404Pagination(data) {
+        current404Page = data.page;
+        total404Pages = data.total_pages;
+        
+        const $pagination = $('#fr-404-monitor-pagination');
+        
+        if (data.total_pages <= 1) {
+            $pagination.hide();
+            return;
+        }
+        
+        $pagination.show();
+        
+        const start = ((data.page - 1) * data.per_page) + 1;
+        const end = Math.min(data.page * data.per_page, data.total);
+        
+        $('#fr-404-monitor-pagination-info').text(
+            `Mostrando ${start}-${end} de ${data.total} registros`
+        );
+        
+        const $buttons = $('#fr-404-monitor-pagination-buttons');
+        $buttons.empty();
+        
+        if (data.page > 1) {
+            $buttons.append(`<button class="button fr-404-prev-page">Anterior</button>`);
+        }
+        
+        if (data.page < data.total_pages) {
+            $buttons.append(`<button class="button fr-404-next-page">Próxima</button>`);
+        }
+    }
+    
+    function update404Stats(data) {
+        if (data.stats) {
+            $('#fr-404-total').text(data.stats.total || 0);
+            $('#fr-404-today').text(data.stats.today || 0);
+            $('#fr-404-week').text(data.stats.week || 0);
+            $('#fr-404-month').text(data.stats.month || 0);
+            $('#fr-404-monitor-stats').show();
+        }
+    }
+    
+    
+    // Event handlers for 404 Monitor
+    $(document).on('click', '#fr-404-monitor-refresh', function() {
+        load404Logs(current404Page);
+    });
+    
+    // Handle 404 Monitor settings save
+    $(document).on('click', '#faciro-404-save-settings', function() {
+        const isEnabled = $('#faciro-404-monitor-enabled').is(':checked');
+        const $button = $(this);
+        const $status = $('#faciro-404-settings-status');
+        const originalText = $button.text();
+        
+        
+        // Disable button and show loading state
+        $button.prop('disabled', true).text('Salvando...');
+        $status.text('');
+        
+        $.ajax({
+            url: FACIROI18N.ajaxUrl,
+            type: 'POST',
+            data: {
+                action: 'faciro_save_404_settings',
+                nonce: FACIROI18N.nonce404Settings,
+                enabled: isEnabled ? 1 : 0
+            },
+            dataType: 'json',
+            success: function(response) {
+                if (response.success) {
+                    $status.text('✓ Configuração salva').css('color', '#28a745');
+                    showNotification(response.data.message, 'success');
+                } else {
+                    $status.text('✗ Erro ao salvar').css('color', '#dc3545');
+                    showNotification('Erro ao salvar configuração: ' + response.data, 'error');
+                }
+            },
+            error: function(xhr, status, error) {
+                $status.text('✗ Erro de conexão').css('color', '#dc3545');
+                showNotification('Erro de conexão ao salvar configuração', 'error');
+            },
+            complete: function() {
+                // Re-enable button
+                $button.prop('disabled', false).text(originalText);
+                
+                // Clear status after 3 seconds
+                setTimeout(function() {
+                    $status.text('').css('color', '#6c757d');
+                }, 3000);
+            }
+        });
+    });
+    
+    $(document).on('click', '#fr-404-monitor-clear', function() {
+        if (!confirm('Tem certeza que deseja limpar todos os logs de 404?')) {
+            return;
+        }
+        
+        $.ajax({
+            url: FACIROI18N.ajaxUrl,
+            type: 'POST',
+            data: {
+                action: 'faciro_clear_404_logs',
+                nonce: FACIROI18N.nonce
+            },
+            success: function(response) {
+                if (response.success) {
+                    showNotification('Logs de 404 limpos com sucesso!', 'success');
+                    load404Logs(1);
+                } else {
+                    showNotification('Erro ao limpar logs: ' + response.data.message, 'error');
+                }
+            },
+            error: function() {
+                showNotification('Erro ao limpar logs de 404', 'error');
+            }
+        });
+    });
+    
+    $(document).on('click', '.fr-delete-404-log', function() {
+        const logId = $(this).data('log-id');
+        
+        if (!confirm('Tem certeza que deseja deletar este log?')) {
+            return;
+        }
+        
+        $.ajax({
+            url: FACIROI18N.ajaxUrl,
+            type: 'POST',
+            data: {
+                action: 'faciro_delete_404_log',
+                nonce: FACIROI18N.nonce,
+                log_id: logId
+            },
+            success: function(response) {
+                if (response.success) {
+                    showNotification('Log deletado com sucesso!', 'success');
+                    load404Logs(current404Page);
+                } else {
+                    showNotification('Erro ao deletar log: ' + response.data.message, 'error');
+                }
+            },
+            error: function() {
+                showNotification('Erro ao deletar log', 'error');
+            }
+        });
+    });
+    
+    $(document).on('click', '.fr-404-prev-page', function() {
+        if (current404Page > 1) {
+            load404Logs(current404Page - 1);
+        }
+    });
+    
+    $(document).on('click', '.fr-404-next-page', function() {
+        if (current404Page < total404Pages) {
+            load404Logs(current404Page + 1);
+        }
+    });
+    
+    // Load 404 logs automatically when the 404 Monitor page is loaded
+    if (window.location.href.indexOf('facilitated-routines-404-monitor') !== -1) {
+        $(document).ready(function() {
+            load404Logs(1);
+        });
+    }
+    
+    
 });

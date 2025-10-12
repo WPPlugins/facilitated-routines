@@ -720,10 +720,11 @@ class FaciroBrokenLinks {
         }
         
         $response_code = wp_remote_retrieve_response_code( $response );
+        $response_headers = wp_remote_retrieve_headers( $response );
         return array(
             'status' => 'success',
             'code' => $response_code,
-            'broken' => $this->is_actually_broken( $response_code ),
+            'broken' => $this->is_actually_broken( $response_code, $response_headers ),
             'details' => "wp_remote_head returned $response_code"
         );
     }
@@ -761,7 +762,7 @@ class FaciroBrokenLinks {
             return array(
                 'status' => 'success',
                 'code' => $response_code,
-                'broken' => $this->is_actually_broken( $response_code ),
+                'broken' => $this->is_actually_broken( $response_code, $headers ),
                 'details' => "get_headers() returned $response_code"
             );
         }
@@ -799,10 +800,11 @@ class FaciroBrokenLinks {
         }
         
         $response_code = wp_remote_retrieve_response_code( $response );
+        $response_headers = wp_remote_retrieve_headers( $response );
         return array(
             'status' => 'success',
             'code' => $response_code,
-            'broken' => $this->is_actually_broken( $response_code ),
+            'broken' => $this->is_actually_broken( $response_code, $response_headers ),
             'details' => "Simple GET returned $response_code"
         );
     }
@@ -811,18 +813,67 @@ class FaciroBrokenLinks {
      * CONSERVATIVE: Only consider a link broken if it's clearly 404
      * Most other status codes should NOT be considered broken
      */
-    private function is_actually_broken( $status_code ) {
+    private function is_actually_broken( $status_code, $response_headers = array() ) {
         // ONLY 404 is definitively broken
         if ( $status_code === 404 ) {
+            // Check if it's a Cloudflare 404 page (not a real broken link)
+            if ( $this->is_cloudflare_response( $response_headers ) ) {
+                return false; // Don't mark as broken if it's Cloudflare protection
+            }
             return true;
         }
         
-        // Server errors (5xx) might be temporary, but let's be conservative
-        if ( $status_code >= 500 && $status_code < 600 ) {
-            return false; // Don't mark as broken - might be temporary
+        // Everything else is NOT broken (including 2xx, 3xx, 5xx)
+        return false;
+    }
+    
+    /**
+     * Check if response headers indicate Cloudflare protection
+     */
+    private function is_cloudflare_response( $headers ) {
+        if ( empty( $headers ) ) {
+            return false;
         }
         
-        // Everything else is NOT broken (including 2xx, 3xx)
+        // Convert to array if it's a WP_HTTP_Requests_Response object
+        if ( is_object( $headers ) ) {
+            $headers = $headers->getAll();
+        }
+        
+        // Check for Cloudflare-specific headers (most common ones)
+        $cloudflare_headers = array(
+            'cf-ray',
+            'cf-cache-status',
+            'cf-request-id',
+            'cf-connecting-ip',
+            'cf-visitor',
+            'cf-ipcountry',
+            'cf-ew-via',
+            'cf-edge-cache-tag',
+            'cf-edge-cache',
+            'cf-bgj',
+            'cf-polished',
+            'cf-mirage'
+        );
+        
+        foreach ( $cloudflare_headers as $header ) {
+            if ( isset( $headers[ $header ] ) || isset( $headers[ strtolower( $header ) ] ) ) {
+                return true;
+            }
+        }
+        
+        // Also check server header for Cloudflare
+        $server_header = '';
+        if ( isset( $headers['server'] ) ) {
+            $server_header = strtolower( $headers['server'] );
+        } elseif ( isset( $headers['Server'] ) ) {
+            $server_header = strtolower( $headers['Server'] );
+        }
+        
+        if ( strpos( $server_header, 'cloudflare' ) !== false ) {
+            return true;
+        }
+        
         return false;
     }
     

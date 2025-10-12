@@ -2,7 +2,56 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 add_action( 'admin_menu', function(){
-    add_options_page( 'Facilitated Routines', 'Facilitated Routines', 'manage_options', 'facilitated-routines', 'faciro_render_settings_page' );
+    // Menu principal
+    add_menu_page(
+        'Facilitated Routines',
+        'Facilitated Routines',
+        'manage_options',
+        'facilitated-routines',
+        'faciro_render_main_page',
+        'dashicons-cloud-saved',
+        30
+    );
+    
+    // Submenu - Find Broken Links
+    add_submenu_page(
+        'facilitated-routines',
+        'Find Broken Links',
+        'Find Broken Links',
+        'manage_options',
+        'facilitated-routines-broken-links',
+        'faciro_render_broken_links_page'
+    );
+    
+    // Submenu - 404 Monitor
+    add_submenu_page(
+        'facilitated-routines',
+        '404 Monitor',
+        '404 Monitor',
+        'manage_options',
+        'facilitated-routines-404-monitor',
+        'faciro_render_404_monitor_page'
+    );
+    
+    // Submenu - Media Tools
+    add_submenu_page(
+        'facilitated-routines',
+        'Media Tools',
+        'Media Tools',
+        'manage_options',
+        'facilitated-routines-media-tools',
+        'faciro_render_media_tools_page'
+    );
+    
+    // Submenu - Settings
+    add_submenu_page(
+        'facilitated-routines',
+        'Settings',
+        'Settings',
+        'manage_options',
+        'facilitated-routines-settings',
+        'faciro_render_settings_page'
+    );
 } );
 
 add_action( 'admin_init', function(){
@@ -42,10 +91,19 @@ add_action( 'admin_init', function(){
     register_setting( 'faciro_settings_seo', 'faciro_seo_noreferrer_external', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
     register_setting( 'faciro_settings_seo', 'faciro_seo_nofollow_external', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
     register_setting( 'faciro_settings_seo', 'faciro_seo_external_new_tabs', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    
+    // Configurações do 404 Monitor
+    register_setting( 'faciro_settings_404', 'faciro_404_monitor_enabled', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
 } );
 
 add_action( 'admin_enqueue_scripts', function( $hook ){
-    if ( 'settings_page_facilitated-routines' !== $hook ) { return; }
+    if ( ! in_array( $hook, array(
+        'toplevel_page_facilitated-routines',
+        'facilitated-routines_page_facilitated-routines-broken-links',
+        'facilitated-routines_page_facilitated-routines-404-monitor',
+        'facilitated-routines_page_facilitated-routines-media-tools',
+        'facilitated-routines_page_facilitated-routines-settings'
+    ) ) ) { return; }
     wp_register_style( 'faciro-admin', 'data:text/css,', array(), FACIRO_VERSION );
     wp_add_inline_style( 'faciro-admin', '
         /* Modern Admin Layout */
@@ -766,6 +824,109 @@ add_action( 'admin_enqueue_scripts', function( $hook ){
         #wpfooter{
             display: none;
         }
+        
+        /* 404 Monitor Styles */
+        .fr-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+        
+        .fr-stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .fr-stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .fr-stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+        
+        .fr-stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+        
+        .fr-404-log-item {
+            background: #f8f9fa;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .fr-404-log-item:hover {
+            background: #ffffff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .fr-404-log-url {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+        
+        .fr-404-log-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            font-size: 13px;
+            color: #6c757d;
+        }
+        
+        .fr-404-log-detail {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .fr-404-log-detail strong {
+            color: #495057;
+            margin-bottom: 2px;
+        }
+        
+        .fr-404-log-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            justify-content: flex-end;
+        }
+        
+        .fr-404-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .fr-404-pagination-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .fr-404-pagination-info {
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
     ' );
     wp_enqueue_style( 'faciro-admin' );
     wp_enqueue_script( 'jquery' );
@@ -791,10 +952,12 @@ add_action( 'admin_enqueue_scripts', function( $hook ){
         'nonceRemoveBrokenLink' => wp_create_nonce( 'faciro_settings_remove_broken_link' ),
         'noncePrepareRemoveAllBrokenLinks' => wp_create_nonce( 'faciro_settings_prepare_remove_all_broken_links' ),
         'nonceProcessRemoveAllBrokenLinks' => wp_create_nonce( 'faciro_settings_process_remove_all_broken_links' ),
+        'nonce' => wp_create_nonce( 'faciro_404_monitor' ),
+        'nonce404Settings' => wp_create_nonce( 'faciro_404_settings' ),
     ) );
 } );
 
-function faciro_render_settings_page(){
+function faciro_render_main_page(){
     if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
     <div class="wrap">
         <h1>
@@ -803,18 +966,109 @@ function faciro_render_settings_page(){
                 <?php echo esc_html__( 'Automate repetitive tasks and optimize your WordPress', 'facilitated-routines' ); ?>
             </span>
         </h1>
-        <div class="nav-tab-wrapper">
-            <a href="#" class="nav-tab nav-tab-active" data-fr-tab="images">
-                <?php echo esc_html__( 'Images', 'facilitated-routines' ); ?>
-            </a>
-            <a href="#" class="nav-tab" data-fr-tab="tools">
-                <?php echo esc_html__( 'Tools', 'facilitated-routines' ); ?>
-            </a>
-            <a href="#" class="nav-tab" data-fr-tab="settings">
-                <?php echo esc_html__( 'Settings', 'facilitated-routines' ); ?>
+        
+        <div class="fr-panel">
+            <div class="fr-card">
+                <h2><?php echo esc_html__( 'Welcome to Facilitated Routines', 'facilitated-routines' ); ?></h2>
+                <p><?php echo esc_html__( 'Choose a tool from the menu to get started:', 'facilitated-routines' ); ?></p>
+                
+                <div class="fr-grid">
+                    <div class="fr-card">
+                        <h3><?php echo esc_html__( 'Find Broken Links', 'facilitated-routines' ); ?></h3>
+                        <p><?php echo esc_html__( 'Find and remove broken links from your website content.', 'facilitated-routines' ); ?></p>
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=facilitated-routines-broken-links' ) ); ?>" class="button button-primary">
+                            <?php echo esc_html__( 'Open Find Broken Links', 'facilitated-routines' ); ?>
+                        </a>
+                    </div>
+                    
+                    <div class="fr-card">
+                        <h3><?php echo esc_html__( '404 Monitor', 'facilitated-routines' ); ?></h3>
+                        <p><?php echo esc_html__( 'Monitor all 404 errors on your website.', 'facilitated-routines' ); ?></p>
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=facilitated-routines-404-monitor' ) ); ?>" class="button button-primary">
+                            <?php echo esc_html__( 'Open 404 Monitor', 'facilitated-routines' ); ?>
+                        </a>
+                    </div>
+                    
+                    <div class="fr-card">
+                        <h3><?php echo esc_html__( 'Media Tools', 'facilitated-routines' ); ?></h3>
+                        <p><?php echo esc_html__( 'Manage and optimize your website media and images.', 'facilitated-routines' ); ?></p>
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=facilitated-routines-media-tools' ) ); ?>" class="button button-primary">
+                            <?php echo esc_html__( 'Open Media Tools', 'facilitated-routines' ); ?>
+                        </a>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; text-align: center;">
+                    <p style="color: #6c757d; font-size: 14px;">
+                        <?php echo esc_html__( 'Need to configure plugin options?', 'facilitated-routines' ); ?>
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=facilitated-routines-settings' ) ); ?>" style="color: #667eea; text-decoration: none;">
+                            <?php echo esc_html__( 'Go to Settings', 'facilitated-routines' ); ?>
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+<?php }
+
+function faciro_render_broken_links_page(){
+    if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
+    <div class="wrap">
+        <h1>
+            <?php echo esc_html__( 'Find Broken Links', 'facilitated-routines' ); ?>
+            <span style="display: block; font-size: 16px; font-weight: 400; margin-top: 8px; opacity: 0.9;">
+                <?php echo esc_html__( 'Find and remove broken links from your website content', 'facilitated-routines' ); ?>
+            </span>
+        </h1>
+        
+        <div style="margin-bottom: 20px;">
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=facilitated-routines' ) ); ?>" class="button button-secondary">
+                ← <?php echo esc_html__( 'Back to Main Page', 'facilitated-routines' ); ?>
             </a>
         </div>
-        <div class="fr-panel fr-panel-images">
+        
+        <div class="fr-panel">
+            <div class="fr-card">
+                <div class="fr-section-header">
+                    <h2><?php echo esc_html__( 'Find broken links', 'facilitated-routines' ); ?></h2>
+                </div>
+                <div class="fr-section-content">
+                    <p><?php echo esc_html__( 'Find and remove broken links from your website content. This will scan all posts and pages for links that return 404 or other error codes.', 'facilitated-routines' ); ?></p>
+                    <div id="fr-broken-links-actions">
+                        <button id="fr-broken-links-run" class="button button-secondary"><?php echo esc_html__( 'Find broken links', 'facilitated-routines' ); ?></button>
+                        <div id="fr-broken-links-progress"><div id="fr-broken-links-bar"></div></div>
+                        <div id="fr-broken-links-stats"></div>
+                        <h3 style="margin-top:12px; display:none;"><?php echo esc_html__( 'Broken links found', 'facilitated-routines' ); ?></h3>
+                        <ol id="fr-broken-links-list"></ol>
+                        <div id="fr-broken-links-remove-all" style="margin-top:12px; display:none;">
+                            <button id="fr-broken-links-remove-all-btn" class="button button-primary"><?php echo esc_html__( 'Remove all broken links', 'facilitated-routines' ); ?></button>
+                            <div id="fr-broken-links-remove-all-progress"><div id="fr-broken-links-remove-all-bar"></div></div>
+                            <div id="fr-broken-links-remove-all-stats"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<?php }
+
+function faciro_render_media_tools_page(){
+    if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
+    <div class="wrap">
+        <h1>
+            <?php echo esc_html__( 'Media Tools', 'facilitated-routines' ); ?>
+            <span style="display: block; font-size: 16px; font-weight: 400; margin-top: 8px; opacity: 0.9;">
+                <?php echo esc_html__( 'Manage and optimize your website media', 'facilitated-routines' ); ?>
+            </span>
+        </h1>
+        
+        <div style="margin-bottom: 20px;">
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=facilitated-routines' ) ); ?>" class="button button-secondary">
+                ← <?php echo esc_html__( 'Back to Main Page', 'facilitated-routines' ); ?>
+            </a>
+        </div>
+        
+        <div class="fr-panel">
             <div class="fr-card">
                 <div class="fr-section-header">
                     <h2><?php echo esc_html__( 'Bulk rename', 'facilitated-routines' ); ?></h2>
@@ -884,52 +1138,112 @@ function faciro_render_settings_page(){
                 </div>
             </div>
         </div>
-        <div class="fr-panel fr-panel-tools" style="display:none;">
+    </div>
+<?php }
+
+function faciro_render_404_monitor_page(){
+    if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
+    <div class="wrap">
+        <h1>
+            <?php echo esc_html__( '404 Monitor', 'facilitated-routines' ); ?>
+            <span style="display: block; font-size: 16px; font-weight: 400; margin-top: 8px; opacity: 0.9;">
+                <?php echo esc_html__( 'Monitor all 404 errors on your website', 'facilitated-routines' ); ?>
+            </span>
+        </h1>
+        
+        <div style="margin-bottom: 20px;">
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=facilitated-routines' ) ); ?>" class="button button-secondary">
+                ← <?php echo esc_html__( 'Back to Main Page', 'facilitated-routines' ); ?>
+            </a>
+        </div>
+        
+        <div class="fr-panel">
             <div class="fr-card">
                 <div class="fr-section-header">
-                    <h2><?php echo esc_html__( 'Find broken links', 'facilitated-routines' ); ?></h2>
-                    <button type="button" class="fr-minimize-btn" data-section="find-broken-links">+</button>
+                    <h2><?php echo esc_html__( '404 Monitor', 'facilitated-routines' ); ?></h2>
                 </div>
-                <div class="fr-section-content minimized" id="find-broken-links-content">
-                    <p><?php echo esc_html__( 'Find and remove broken links from your website content. This will scan all posts and pages for links that return 404 or other error codes.', 'facilitated-routines' ); ?></p>
-                    <div id="fr-broken-links-actions">
-                        <button id="fr-broken-links-run" class="button button-secondary"><?php echo esc_html__( 'Find broken links', 'facilitated-routines' ); ?></button>
-                        <div id="fr-broken-links-progress"><div id="fr-broken-links-bar"></div></div>
-                        <div id="fr-broken-links-stats"></div>
-                        <h3 style="margin-top:12px; display:none;"><?php echo esc_html__( 'Broken links found', 'facilitated-routines' ); ?></h3>
-                        <ol id="fr-broken-links-list"></ol>
-                        <div id="fr-broken-links-remove-all" style="margin-top:12px; display:none;">
-                            <button id="fr-broken-links-remove-all-btn" class="button button-primary"><?php echo esc_html__( 'Remove all broken links', 'facilitated-routines' ); ?></button>
-                            <div id="fr-broken-links-remove-all-progress"><div id="fr-broken-links-remove-all-bar"></div></div>
-                            <div id="fr-broken-links-remove-all-stats"></div>
+                <div class="fr-section-content">
+                    <p><?php echo esc_html__( 'Monitor all 404 errors on your website. View URLs that visitors tried to access but don\'t exist, along with details like referrer, IP address, and access count.', 'facilitated-routines' ); ?></p>
+                    
+                    <div style="background: #f8f9fa; border: 1px solid #e1e5e9; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                        <h3 style="margin: 0 0 15px 0; color: #2c3e50;"><?php echo esc_html__( 'Monitor Settings', 'facilitated-routines' ); ?></h3>
+                        <label style="display: flex; align-items: center; gap: 10px; font-weight: 500;">
+                            <input type="checkbox" id="faciro-404-monitor-enabled" <?php checked( 1, get_option( 'faciro_404_monitor_enabled', 1 ) ); ?> />
+                            <?php echo esc_html__( 'Enable 404 monitoring', 'facilitated-routines' ); ?>
+                        </label>
+                        <p style="margin: 10px 0 15px 0; color: #6c757d; font-size: 14px;">
+                            <?php echo esc_html__( 'When enabled, the plugin will automatically log all 404 errors on your website.', 'facilitated-routines' ); ?>
+                        </p>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <button type="button" id="faciro-404-save-settings" class="button button-primary">
+                                <?php echo esc_html__( 'Save', 'facilitated-routines' ); ?>
+                            </button>
+                            <span id="faciro-404-settings-status" style="font-size: 13px; color: #6c757d;"></span>
+                        </div>
+                    </div>
+                    
+                    <div id="fr-404-monitor-actions">
+                        <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+                            <button id="fr-404-monitor-refresh" class="button button-secondary"><?php echo esc_html__( 'Refresh list', 'facilitated-routines' ); ?></button>
+                            <button id="fr-404-monitor-clear" class="button button-secondary"><?php echo esc_html__( 'Clear all logs', 'facilitated-routines' ); ?></button>
+                        </div>
+                        
+                        <div id="fr-404-monitor-stats" class="fr-stats-grid" style="display: none;">
+                            <div class="fr-stat-card">
+                                <div class="fr-stat-number" id="fr-404-total">0</div>
+                                <div class="fr-stat-label"><?php echo esc_html__( 'Total 404s', 'facilitated-routines' ); ?></div>
+                            </div>
+                            <div class="fr-stat-card">
+                                <div class="fr-stat-number" id="fr-404-today">0</div>
+                                <div class="fr-stat-label"><?php echo esc_html__( 'Today', 'facilitated-routines' ); ?></div>
+                            </div>
+                            <div class="fr-stat-card">
+                                <div class="fr-stat-number" id="fr-404-week">0</div>
+                                <div class="fr-stat-label"><?php echo esc_html__( 'This week', 'facilitated-routines' ); ?></div>
+                            </div>
+                            <div class="fr-stat-card">
+                                <div class="fr-stat-number" id="fr-404-month">0</div>
+                                <div class="fr-stat-label"><?php echo esc_html__( 'This month', 'facilitated-routines' ); ?></div>
+                            </div>
+                        </div>
+                        
+                        
+                        <div id="fr-404-monitor-pagination" style="margin: 20px 0; display: none;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div id="fr-404-monitor-pagination-info"></div>
+                                <div id="fr-404-monitor-pagination-buttons"></div>
+                            </div>
+                        </div>
+                        
+                        <div id="fr-404-monitor-list" style="margin-top: 20px;"></div>
+                        
+                        <div id="fr-404-monitor-loading" style="display: none; text-align: center; padding: 20px;">
+                            <div class="spinner is-active"></div>
+                            <p><?php echo esc_html__( 'Loading 404 logs...', 'facilitated-routines' ); ?></p>
                         </div>
                     </div>
                 </div>
             </div>
-            
-            
-            
-            
-            <div class="fr-card">
-                <div class="fr-section-header">
-                    <h2><?php echo esc_html__( 'Import and export', 'facilitated-routines' ); ?></h2>
-                    <button type="button" class="fr-minimize-btn" data-section="import-export">+</button>
-                </div>
-                <div class="fr-section-content minimized" id="import-export-content">
-                    <p><?php echo esc_html__( 'Use native WordPress tools to import or export posts.', 'facilitated-routines' ); ?></p>
-                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                    <a class="button button-secondary" href="<?php echo esc_url( admin_url('import.php') ); ?>" target="_blank" rel="noopener">
-                        <?php echo esc_html__( 'Import posts', 'facilitated-routines' ); ?>
-                    </a>
-                    <a class="button button-secondary" href="<?php echo esc_url( admin_url('export.php') ); ?>" target="_blank" rel="noopener">
-                        <?php echo esc_html__( 'Export posts', 'facilitated-routines' ); ?>
-                    </a>
-                </div>
-                </div>
-            </div>
         </div>
+    </div>
+<?php }
+
+function faciro_render_settings_page(){
+    if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
+    <div class="wrap">
+        <h1>
+            <?php echo esc_html__( 'Settings', 'facilitated-routines' ); ?>
+            <span style="display: block; font-size: 16px; font-weight: 400; margin-top: 8px; opacity: 0.9;">
+                <?php echo esc_html__( 'Configure plugin options and settings', 'facilitated-routines' ); ?>
+            </span>
+        </h1>
         
-        <div class="fr-panel fr-panel-settings" style="display:none;">
+        <div style="margin-bottom: 20px;">
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=facilitated-routines' ) ); ?>" class="button button-secondary">
+                ← <?php echo esc_html__( 'Back to Main Page', 'facilitated-routines' ); ?>
+            </a>
+        </div>
+        <div class="fr-panel">
             <div class="fr-card">
                 <div class="fr-section-header">
                     <h2><?php echo esc_html__( 'Technical SEO', 'facilitated-routines' ); ?></h2>

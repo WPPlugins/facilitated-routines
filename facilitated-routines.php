@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Facilitated Routines
  * Description: Automate technical SEO, image optimization and webp creation, security, unused media cleanup, sitemaps, find broken links, and more.
- * Version:     2.6.36
+ * Version:     2.6.37
  * Author:      Lucas Ferraz SEO
  * Author URI:  https://lucasferrazseo.com
  * Requires at least: 6.8
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 define( 'FACIRO_MIN_WP',  '6.8' );
 define( 'FACIRO_MIN_PHP', '8.0' );
-define( 'FACIRO_VERSION', '2.6.36' );
+define( 'FACIRO_VERSION', '2.6.37' );
 define( 'FACIRO_FILE', __FILE__ );
 define( 'FACIRO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FACIRO_URL', plugin_dir_url( __FILE__ ) );
@@ -181,6 +181,7 @@ function faciro_activation_check() {
         'includes/sitemap.php',
         'includes/technical-seo.php',
         'includes/broken-links.php',
+        'includes/404-monitor.php',
         'includes/ui.js',
     );
     $missing = array();
@@ -198,6 +199,12 @@ function faciro_activation_check() {
     
     // Copiar arquivos de tradução
     faciro_copy_translation_files();
+    
+    // Criar tabela 404 monitor
+    if ( class_exists( 'Faciro404Monitor' ) ) {
+        $monitor = new Faciro404Monitor();
+        $monitor->create_table();
+    }
     
     // Flush rewrite rules na ativação do plugin
     flush_rewrite_rules();
@@ -298,6 +305,7 @@ add_action( 'plugins_loaded', function(){
     faciro_safe_include( 'includes/sitemap.php', 'Sitemap' );
     faciro_safe_include( 'includes/technical-seo.php', 'Technical SEO' );
     faciro_safe_include( 'includes/broken-links.php', 'Broken Links' );
+    faciro_safe_include( 'includes/404-monitor.php', '404 Monitor' );
 }, 12 );
 
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function( $links ){
