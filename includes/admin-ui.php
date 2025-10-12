@@ -1591,6 +1591,74 @@ function faciro_render_settings_page(){
             
             <div class="fr-card">
                 <div class="fr-section-header">
+                    <h2><?php echo esc_html__( 'ads.txt', 'facilitated-routines' ); ?></h2>
+                    <button type="button" class="fr-minimize-btn" data-section="ads-txt">+</button>
+                </div>
+                <div class="fr-section-content" id="ads-txt-content">
+                    <p><?php echo esc_html__( 'Create or edit the ads.txt file for your website. This file helps advertisers verify authorized digital sellers for your website.', 'facilitated-routines' ); ?></p>
+                <form id="ads-form" method="post" action="">
+                    <?php wp_nonce_field( 'faciro_ads_save', 'faciro_ads_nonce' ); ?>
+                    <div style="margin-bottom: 20px;">
+                        <textarea 
+                            id="file-content" 
+                            name="file_content" 
+                            rows="10" 
+                            style="width: 100%; font-family: monospace; font-size: 14px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; resize: vertical;"
+                            placeholder="<?php esc_attr_e( 'Enter ads.txt content here...', 'facilitated-routines' ); ?>"
+                        ><?php 
+                        $ads_content = function_exists( 'faciro_get_ads_content' ) ? faciro_get_ads_content() : '';
+                        echo esc_textarea( $ads_content ); 
+                        ?></textarea>
+                    </div>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button type="submit" name="save_ads" class="button button-primary">
+                            <?php echo esc_html__( 'Save', 'facilitated-routines' ); ?>
+                        </button>
+                        <button type="submit" name="clear_ads" class="button button-secondary">
+                            <?php echo esc_html__( 'Clear', 'facilitated-routines' ); ?>
+                        </button>
+                    </div>
+                </form>
+                
+                <?php
+                // Processar formulário ads.txt
+                if ( isset( $_POST['save_ads'] ) || isset( $_POST['clear_ads'] ) ) {
+                    if ( isset( $_POST['faciro_ads_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['faciro_ads_nonce'] ) ), 'faciro_ads_save' ) ) {
+                        if ( current_user_can( 'manage_options' ) ) {
+                            if ( isset( $_POST['clear_ads'] ) ) {
+                                // Limpar conteúdo
+                                $content = '';
+                                
+                                // Criar/atualizar arquivo ads.txt na raiz
+                                if ( function_exists( 'faciro_create_ads_txt' ) && faciro_create_ads_txt( $content ) ) {
+                                    echo '<div class="notice notice-success"><p>' . esc_html__( 'ads.txt cleared successfully.', 'facilitated-routines' ) . '</p></div>';
+                                    // Atualizar textarea sem reload
+                                    echo '<script>document.getElementById("file-content").value = "";</script>';
+                                } else {
+                                    echo '<div class="notice notice-error"><p>' . esc_html__( 'Error clearing ads.txt file.', 'facilitated-routines' ) . '</p></div>';
+                                }
+                            } else {
+                                // Salvar conteúdo personalizado
+                                $content = isset( $_POST['file_content'] ) ? sanitize_textarea_field( wp_unslash( $_POST['file_content'] ) ) : '';
+                                
+                                // Criar/atualizar arquivo ads.txt na raiz
+                                if ( function_exists( 'faciro_create_ads_txt' ) && faciro_create_ads_txt( $content ) ) {
+                                    echo '<div class="notice notice-success"><p>' . esc_html__( 'ads.txt saved successfully.', 'facilitated-routines' ) . '</p></div>';
+                                    // Atualizar textarea sem reload
+                                    echo '<script>document.getElementById("file-content").value = ' . json_encode( $content ) . ';</script>';
+                                } else {
+                                    echo '<div class="notice notice-error"><p>' . esc_html__( 'Error saving ads.txt file.', 'facilitated-routines' ) . '</p></div>';
+                                }
+                            }
+                        }
+                    }
+                }
+                ?>
+                </div>
+            </div>
+            
+            <div class="fr-card">
+                <div class="fr-section-header">
                     <h2><?php echo esc_html__( 'robots.txt', 'facilitated-routines' ); ?></h2>
                     <button type="button" class="fr-minimize-btn" data-section="robots-txt">+</button>
                 </div>

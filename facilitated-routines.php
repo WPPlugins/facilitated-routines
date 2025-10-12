@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Facilitated Routines
  * Description: Automate technical SEO, image optimization and webp creation, security, unused media cleanup, sitemaps, find broken links, and more.
- * Version:     2.6.38
+ * Version:     2.6.39
  * Author:      Lucas Ferraz SEO
  * Author URI:  https://lucasferrazseo.com
  * Requires at least: 6.8
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 define( 'FACIRO_MIN_WP',  '6.8' );
 define( 'FACIRO_MIN_PHP', '8.0' );
-define( 'FACIRO_VERSION', '2.6.38' );
+define( 'FACIRO_VERSION', '2.6.39' );
 define( 'FACIRO_FILE', __FILE__ );
 define( 'FACIRO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FACIRO_URL', plugin_dir_url( __FILE__ ) );
@@ -148,6 +148,68 @@ function faciro_create_llms_txt( $content ) {
         }
     }
 
+    return false;
+}
+
+/**
+ * Lê o conteúdo atual do arquivo ads.txt diretamente do servidor
+ */
+function faciro_get_ads_content() {
+    $ads_file = ABSPATH . 'ads.txt';
+    
+    if ( file_exists( $ads_file ) && is_readable( $ads_file ) ) {
+        $content = file_get_contents( $ads_file );
+        // Garantir que retorna string mesmo se file_get_contents falhar
+        return $content !== false ? $content : '';
+    }
+    
+    return '';
+}
+
+/**
+ * Cria ou atualiza o arquivo ads.txt na raiz do WordPress
+ */
+function faciro_create_ads_txt( $content ) {
+    $ads_file = ABSPATH . 'ads.txt';
+    
+    // Garantir que o conteúdo é uma string
+    $content = (string) $content;
+    
+    // Inicializar WP_Filesystem
+    if ( ! function_exists( 'WP_Filesystem' ) ) {
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+    }
+    
+    $access_type = get_filesystem_method();
+    if ( $access_type === 'direct' ) {
+        $creds = request_filesystem_credentials( '', '', false, false, array() );
+    } else {
+        $creds = request_filesystem_credentials( '', '', false, false, array() );
+    }
+    
+    if ( ! WP_Filesystem( $creds ) ) {
+        // Se WP_Filesystem falhar, tentar método direto como fallback
+        $result = file_put_contents( $ads_file, $content, LOCK_EX );
+        
+        if ( $result !== false ) {
+            // Verificar se o arquivo foi criado corretamente
+            if ( file_exists( $ads_file ) ) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+    
+    global $wp_filesystem;
+    
+    // Criar arquivo ads.txt usando WP_Filesystem
+    $result = $wp_filesystem->put_contents( $ads_file, $content, FS_CHMOD_FILE );
+    
+    if ( $result !== false ) {
+        return true;
+    }
+    
     return false;
 }
 
