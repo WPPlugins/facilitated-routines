@@ -804,5 +804,173 @@ jQuery(function($){
         });
     }
     
+    // IA Track functionality
+    $(document).on('click', '#faciro-ia-track-save-settings', function() {
+        const $button = $(this);
+        const $status = $('#faciro-ia-track-settings-status');
+        const originalText = $button.text();
+        const isEnabled = $('#faciro-ia-track-enabled').is(':checked');
+        
+        // Disable button and show loading
+        $button.prop('disabled', true).text('Salvando...');
+        $status.text('Salvando...').css('color', '#6c757d');
+        
+        $.ajax({
+            url: FACIROI18N.ajaxUrl,
+            type: 'POST',
+            data: {
+                action: 'faciro_ia_track_save_settings',
+                nonce: FACIROI18N.nonceIATrackSettings,
+                enabled: isEnabled ? 1 : 0
+            },
+            dataType: 'json',
+            success: function(response) {
+                if (response.success) {
+                    $status.text('✓ Configuração salva').css('color', '#28a745');
+                    showNotification('Configurações do IA Track salvas com sucesso!', 'success');
+                    
+                    // Show/hide stats based on enabled status
+                    if (isEnabled) {
+                        $('#faciro-ia-track-stats').show();
+                        $('#faciro-ia-track-disabled').hide();
+                        loadIATrackData();
+                    } else {
+                        $('#faciro-ia-track-stats').hide();
+                        $('#faciro-ia-track-disabled').show();
+                    }
+                } else {
+                    $status.text('✗ Erro ao salvar').css('color', '#dc3545');
+                    showNotification('Erro ao salvar configurações do IA Track', 'error');
+                }
+            },
+            error: function(xhr, status, error) {
+                $status.text('✗ Erro de conexão').css('color', '#dc3545');
+                showNotification('Erro de conexão ao salvar configuração do IA Track', 'error');
+            },
+            complete: function() {
+                // Re-enable button
+                $button.prop('disabled', false).text(originalText);
+                
+                // Clear status after 3 seconds
+                setTimeout(function() {
+                    $status.text('').css('color', '#6c757d');
+                }, 3000);
+            }
+        });
+    });
+    
+    function loadIATrackData() {
+        // Load stats
+        $.ajax({
+            url: FACIROI18N.ajaxUrl,
+            type: 'POST',
+            data: {
+                action: 'faciro_ia_track_get_stats',
+                nonce: FACIROI18N.nonceIATrackSettings
+            },
+            dataType: 'json',
+            success: function(response) {
+                if (response.success) {
+                    displayIATrackStats(response.data);
+                }
+            },
+            error: function() {
+                showNotification('Erro ao carregar dados do IA Track.', 'error');
+            }
+        });
+        
+        // Load recent visits
+        $.ajax({
+            url: FACIROI18N.ajaxUrl,
+            type: 'POST',
+            data: {
+                action: 'faciro_ia_track_get_recent_visits',
+                nonce: FACIROI18N.nonceIATrackSettings
+            },
+            dataType: 'json',
+            success: function(response) {
+                if (response.success) {
+                    displayRecentIATrackVisits(response.data.recent_visits);
+                }
+            },
+            error: function() {
+                showNotification('Erro ao carregar visitas recentes do IA Track.', 'error');
+            }
+        });
+    }
+    
+    function displayIATrackStats(data) {
+        $('#faciro-ia-total-visits').text(data.total_visits || 0);
+        $('#faciro-ia-today-visits').text(data.today_visits || 0);
+        $('#faciro-ia-week-visits').text(data.week_visits || 0);
+        $('#faciro-ia-month-visits').text(data.month_visits || 0);
+        
+        // Display platform stats
+        let platformHtml = '';
+        if (data.platform_stats && data.platform_stats.length > 0) {
+            data.platform_stats.forEach(function(stat) {
+                platformHtml += `
+                    <div class="fr-stat-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                        <div class="fr-stat-number">${stat.count}</div>
+                        <div class="fr-stat-label">${stat.platform}</div>
+                    </div>
+                `;
+            });
+        } else {
+            platformHtml = '<p style="text-align: center; color: #6c757d; padding: 20px;">Nenhuma visita de IA registrada ainda.</p>';
+        }
+        $('#faciro-ia-platform-stats').html(platformHtml);
+    }
+    
+    function displayRecentIATrackVisits(visits) {
+        let html = '';
+        if (visits && visits.length > 0) {
+            visits.forEach(function(visit) {
+                html += `
+                    <div class="fr-404-log-item">
+                        <div class="fr-404-log-url">${visit.url}</div>
+                        <div class="fr-404-log-details">
+                            <div class="fr-404-log-detail">
+                                <strong>IA:</strong>
+                                <span>${visit.platform}</span>
+                            </div>
+                            <div class="fr-404-log-detail">
+                                <strong>Referrer:</strong>
+                                <span>${visit.referrer || 'Direct'}</span>
+                            </div>
+                            <div class="fr-404-log-detail">
+                                <strong>Data:</strong>
+                                <span>${visit.visit_date}</span>
+                            </div>
+                        </div>
+                        <div class="fr-404-log-actions">
+                            <button class="button button-small" onclick="window.open('${visit.url}', '_blank')">
+                                Ver URL
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            html = '<p style="text-align: center; color: #6c757d; padding: 20px;">Nenhuma visita de IA registrada ainda.</p>';
+        }
+        $('#faciro-ia-recent-visits').html(html);
+    }
+    
+    // Load IA Track data automatically when the IA Track page is loaded
+    if (window.location.href.indexOf('facilitated-routines-ia-track') !== -1) {
+        $(document).ready(function() {
+            // Show/hide stats based on enabled status
+            if ($('#faciro-ia-track-enabled').is(':checked')) {
+                $('#faciro-ia-track-stats').show();
+                $('#faciro-ia-track-disabled').hide();
+                loadIATrackData();
+            } else {
+                $('#faciro-ia-track-stats').hide();
+                $('#faciro-ia-track-disabled').show();
+            }
+        });
+    }
+    
     
 });

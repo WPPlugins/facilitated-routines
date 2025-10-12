@@ -2,7 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 add_action( 'admin_menu', function(){
-    // Menu principal
+    // Menu principal - redireciona para a página principal
     add_menu_page(
         'Facilitated Routines',
         'Facilitated Routines',
@@ -11,6 +11,16 @@ add_action( 'admin_menu', function(){
         'faciro_render_main_page',
         'dashicons-cloud-saved',
         30
+    );
+    
+    // Submenu - IA Track
+    add_submenu_page(
+        'facilitated-routines',
+        'IA Track',
+        'IA Track',
+        'manage_options',
+        'facilitated-routines-ia-track',
+        'faciro_render_ia_track_page'
     );
     
     // Submenu - Find Broken Links
@@ -94,11 +104,15 @@ add_action( 'admin_init', function(){
     
     // Configurações do 404 Monitor
     register_setting( 'faciro_settings_404', 'faciro_404_monitor_enabled', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
+    
+    // Configurações do IA Track
+    register_setting( 'faciro_settings_ia_track', 'faciro_ia_track_enabled', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
 } );
 
 add_action( 'admin_enqueue_scripts', function( $hook ){
     if ( ! in_array( $hook, array(
         'toplevel_page_facilitated-routines',
+        'facilitated-routines_page_facilitated-routines-ia-track',
         'facilitated-routines_page_facilitated-routines-broken-links',
         'facilitated-routines_page_facilitated-routines-404-monitor',
         'facilitated-routines_page_facilitated-routines-media-tools',
@@ -954,6 +968,7 @@ add_action( 'admin_enqueue_scripts', function( $hook ){
         'nonceProcessRemoveAllBrokenLinks' => wp_create_nonce( 'faciro_settings_process_remove_all_broken_links' ),
         'nonce' => wp_create_nonce( 'faciro_404_monitor' ),
         'nonce404Settings' => wp_create_nonce( 'faciro_404_settings' ),
+        'nonceIATrackSettings' => wp_create_nonce( 'faciro_ia_track_settings' ),
     ) );
 } );
 
@@ -973,6 +988,14 @@ function faciro_render_main_page(){
                 <p><?php echo esc_html__( 'Choose a tool from the menu to get started:', 'facilitated-routines' ); ?></p>
                 
                 <div class="fr-grid">
+                    <div class="fr-card">
+                        <h3><?php echo esc_html__( 'IA Track', 'facilitated-routines' ); ?></h3>
+                        <p><?php echo esc_html__( 'Track visits from AI platforms like ChatGPT, Gemini, and other AI tools.', 'facilitated-routines' ); ?></p>
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=facilitated-routines-ia-track' ) ); ?>" class="button button-primary">
+                            <?php echo esc_html__( 'Open IA Track', 'facilitated-routines' ); ?>
+                        </a>
+                    </div>
+                    
                     <div class="fr-card">
                         <h3><?php echo esc_html__( 'Find Broken Links', 'facilitated-routines' ); ?></h3>
                         <p><?php echo esc_html__( 'Find and remove broken links from your website content.', 'facilitated-routines' ); ?></p>
@@ -1759,5 +1782,88 @@ function faciro_render_settings_page(){
         </div>
         
         
+    </div>
+<?php }
+
+function faciro_render_ia_track_page(){
+    if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
+    <div class="wrap">
+        <h1>
+            <?php echo esc_html__( 'IA Track', 'facilitated-routines' ); ?>
+            <span style="display: block; font-size: 16px; font-weight: 400; margin-top: 8px; opacity: 0.9;">
+                <?php echo esc_html__( 'Track visits from AI platforms and chatbots', 'facilitated-routines' ); ?>
+            </span>
+        </h1>
+        
+        <div style="margin-bottom: 20px;">
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=facilitated-routines' ) ); ?>" class="button button-secondary">
+                ← <?php echo esc_html__( 'Back to Main Page', 'facilitated-routines' ); ?>
+            </a>
+        </div>
+        
+        <div class="fr-panel">
+            <div class="fr-card">
+                <div class="fr-section-header">
+                    <h2><?php echo esc_html__( 'IA Track Settings', 'facilitated-routines' ); ?></h2>
+                </div>
+                <div class="fr-section-content">
+                    <p><?php echo esc_html__( 'Track visits from AI platforms like ChatGPT, Gemini, Claude, and other AI tools.', 'facilitated-routines' ); ?></p>
+                    
+                    <div style="background: #f8f9fa; border: 1px solid #e1e5e9; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                        <label style="display: flex; align-items: center; gap: 10px; font-weight: 500;">
+                            <input type="checkbox" id="faciro-ia-track-enabled" <?php checked( 1, get_option( 'faciro_ia_track_enabled', 0 ) ); ?> />
+                            <?php echo esc_html__( 'Enable IA Track monitoring', 'facilitated-routines' ); ?>
+                        </label>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <button type="button" id="faciro-ia-track-save-settings" class="button button-primary">
+                                <?php echo esc_html__( 'Save', 'facilitated-routines' ); ?>
+                            </button>
+                            <span id="faciro-ia-track-settings-status" style="font-size: 13px; color: #6c757d;"></span>
+                        </div>
+                    </div>
+                    
+                    <div id="faciro-ia-track-stats" style="display: none;">
+                        <div class="fr-stats-grid">
+                            <div class="fr-stat-card">
+                                <div class="fr-stat-number" id="faciro-ia-total-visits">0</div>
+                                <div class="fr-stat-label"><?php echo esc_html__( 'Total AI Visits', 'facilitated-routines' ); ?></div>
+                            </div>
+                            <div class="fr-stat-card">
+                                <div class="fr-stat-number" id="faciro-ia-today-visits">0</div>
+                                <div class="fr-stat-label"><?php echo esc_html__( 'Today', 'facilitated-routines' ); ?></div>
+                            </div>
+                            <div class="fr-stat-card">
+                                <div class="fr-stat-number" id="faciro-ia-week-visits">0</div>
+                                <div class="fr-stat-label"><?php echo esc_html__( 'This week', 'facilitated-routines' ); ?></div>
+                            </div>
+                            <div class="fr-stat-card">
+                                <div class="fr-stat-number" id="faciro-ia-month-visits">0</div>
+                                <div class="fr-stat-label"><?php echo esc_html__( 'This month', 'facilitated-routines' ); ?></div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin: 30px 0;">
+                            <h3><?php echo esc_html__( 'AI Platform Statistics', 'facilitated-routines' ); ?></h3>
+                            <div id="faciro-ia-platform-stats" class="fr-stats-grid">
+                                <!-- Statistics will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <div style="margin: 30px 0;">
+                            <h3><?php echo esc_html__( 'Recent AI Visits', 'facilitated-routines' ); ?></h3>
+                            <div id="faciro-ia-recent-visits">
+                                <!-- Recent visits will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="faciro-ia-track-disabled" style="text-align: center; padding: 40px; color: #6c757d;">
+                        <div style="font-size: 48px; margin-bottom: 20px;">🤖</div>
+                        <h3><?php echo esc_html__( 'IA Track is disabled', 'facilitated-routines' ); ?></h3>
+                        <p><?php echo esc_html__( 'Enable the module above to start tracking AI visits to your website.', 'facilitated-routines' ); ?></p>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 <?php }
