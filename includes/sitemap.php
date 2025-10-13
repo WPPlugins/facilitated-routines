@@ -690,47 +690,6 @@ add_action( 'wp_ajax_faciro_flush_rewrite_rules', function() {
     ) );
 } );
 
-// Adicionar botão para flush das rewrite rules no admin (Avisar se as regras não existirem)
-add_action( 'admin_notices', function() {
-    if ( current_user_can( 'manage_options' ) && get_option( 'faciro_sitemap_enabled', 0 ) ) {
-        $rules = get_option( 'rewrite_rules' );
-        $has_sitemap_rules = false;
-
-        if ( is_array( $rules ) ) {
-            foreach ( $rules as $pattern => $replacement ) {
-                if ( strpos( $pattern, '^sitemap-index\.xml' ) !== false && strpos( $replacement, 'faciro_sitemap=index' ) !== false ) {
-                    $has_sitemap_rules = true;
-                    break;
-                }
-            }
-        }
-
-        if ( ! $has_sitemap_rules ) {
-            $flush_url = add_query_arg(
-                array(
-                    'action' => 'faciro_flush_rewrite_rules',
-                    '_wpnonce' => wp_create_nonce( 'faciro_flush_rewrite_rules' )
-                ),
-                admin_url( 'admin-ajax.php' )
-            );
-
-            echo '<div class="notice notice-warning is-dismissible">';
-            echo '<p><strong>' . esc_html__( 'Sitemap:', 'facilitated-routines' ) . '</strong> ' . esc_html__( 'As rewrite rules não estão ativas ou não foram salvas.', 'facilitated-routines' ) . ' ';
-            echo esc_html__( 'Recomendamos que você', 'facilitated-routines' ) . ' ';
-            echo '<a href="' . esc_url( admin_url( 'options-permalink.php' ) ) . '" class="button button-primary">' . esc_html__( 'Salvar Links Permanentes', 'facilitated-routines' ) . '</a>';
-            echo ' ' . esc_html__( 'ou', 'facilitated-routines' ) . ' ';
-            echo ' <a href="' . esc_url( $flush_url ) . '" class="button button-secondary">' . esc_html__( 'Forçar Flush via AJAX', 'facilitated-routines' ) . '</a>';
-            echo '</p>';
-            echo '</div>';
-        }
-    }
-} );
-
-// Função de flush auxiliar (mantida por convenção)
-function faciro_force_flush_rewrite_rules() {
-    if ( get_option( 'faciro_sitemap_enabled', 0 ) ) {
-        flush_rewrite_rules();
-        return true;
-    }
-    return false;
-}
+// O flush de rewrite rules é feito automaticamente quando as opções de sitemap são alteradas
+// Ver linhas 637-671 onde os hooks de update_option fazem flush automático
+// Não é mais necessário exibir avisos ou botões manuais

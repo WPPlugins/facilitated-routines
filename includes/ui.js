@@ -247,36 +247,8 @@ jQuery(function($){
         });
     });
     
-    // Flush rewrite rules functionality
-    $('#faciro-flush-rules').on('click', function(e) {
-        e.preventDefault();
-        const $btn = $(this);
-        
-        if ($btn.prop('disabled')) {
-            return;
-        }
-        
-        $btn.prop('disabled', true);
-        $btn.html('⏳ Flushing...');
-        
-        $.post(FACIROI18N.ajaxUrl, {
-            action: 'faciro_flush_rewrite_rules'
-        })
-        .done(function(resp) {
-            if (resp && resp.success) {
-                showNotification('Rewrite rules flushed successfully!', 'success');
-            } else {
-                showNotification('Error flushing rewrite rules: ' + (resp.data?.message || 'Unknown error'), 'error');
-            }
-        })
-        .fail(function() {
-            showNotification('Connection error', 'error');
-        })
-        .always(function() {
-            $btn.html('Flush Rewrite Rules');
-            $btn.prop('disabled', false);
-        });
-    });
+    // Flush automático - não é mais necessário botão manual
+    // O flush acontece automaticamente ao salvar opções de sitemap
     
     // Test URLs functionality
     $('#faciro-test-urls').on('click', function(e) {
