@@ -76,50 +76,80 @@ function faciro_rename_attachment_to_post_title( $attachment_id, $parent_post_id
     $file_path = get_attached_file( $attachment_id );
     if ( ! $file_path || ! file_exists( $file_path ) ) { return 'skip'; }
     if ( ! faciro_is_image_attachment( $attachment_id ) ) { return 'skip'; }
+    
     $slug = faciro_slug_from_post( $parent_post_id );
     if ( '' === $slug ) { return 'skip'; }
+    
     $pathinfo = pathinfo( $file_path );
     $ext      = isset( $pathinfo['extension'] ) ? strtolower( $pathinfo['extension'] ) : '';
     if ( '' === $ext ) { return 'skip'; }
-    $dir  = $pathinfo['dirname'];
-    $dest = wp_unique_filename( $dir, $slug . '.' . $ext );
-    if ( $dest === $pathinfo['basename'] ) { return 'skip'; }
-    $new_path = trailingslashit( $dir ) . $dest;
-     $fs = faciro_get_filesystem();
-    if ( $fs && is_object( $fs ) ) {
-        if ( ! $fs->move( $file_path, $new_path, true ) ) { return 'error'; }
-    } else {
-        // Fallback only if FS API unavailable.
-         $fs = faciro_get_filesystem();
-    if ( $fs && is_object( $fs ) ) {
-        if ( ! $fs->move( $file_path, $new_path, true ) ) { return 'error'; }
-    } else {
-         $fs = faciro_get_filesystem();
-    if ( $fs && is_object( $fs ) ) {
-        if ( ! $fs->move( $file_path, $new_path, true ) ) { return 'error'; }
-    } else {
-        if ( @copy( $file_path, $new_path ) ) { wp_delete_file( $file_path ); } else { return 'error'; }
-    }
-    }
-    }
-    $uploads = wp_get_upload_dir();
-    if ( false === strpos( $new_path, $uploads['basedir'] ) ) { return 'error'; }
-    $relative = ltrim( str_replace( $uploads['basedir'], '', $new_path ), '/' );
-    update_attached_file( $attachment_id, $new_path );
-    update_post_meta( $attachment_id, '_wp_attached_file', $relative );
-    $meta = wp_generate_attachment_metadata( $attachment_id, $new_path );
-    if ( ! is_wp_error( $meta ) && ! empty( $meta ) ) { wp_update_attachment_metadata( $attachment_id, $meta ); }
-    $new_url = trailingslashit( $uploads['baseurl'] ) . $relative;
-    wp_update_post( array( 'ID'=>$attachment_id, 'guid'=>esc_url_raw($new_url), 'post_name'=>sanitize_title($dest) ) );
     
-    // Fill image fields if options are enabled
+    $dir  = $pathinfo['dirname'];
+    $current_filename = isset( $pathinfo['filename'] ) ? $pathinfo['filename'] : '';
+    $dest = wp_unique_filename( $dir, $slug . '.' . $ext );
+    
+    // Verificar se o arquivo JÁ tem o slug correto no nome
+    $already_has_slug = false;
+    if ( $current_filename && strpos( $current_filename, $slug ) === 0 ) {
+        // O nome do arquivo começa com o slug (pode ter sufixo numérico como -1, -2, etc)
+        $already_has_slug = true;
+    }
+    
+    $uploads = wp_get_upload_dir();
+    $renamed = false;
+    $final_path = $file_path;
+    $relative = ltrim( str_replace( $uploads['basedir'], '', $file_path ), '/' );
+    
+    // Se o arquivo NÃO tem o slug, renomear
+    if ( ! $already_has_slug && $dest !== $pathinfo['basename'] ) {
+        $new_path = trailingslashit( $dir ) . $dest;
+        $fs = faciro_get_filesystem();
+        
+        if ( $fs && is_object( $fs ) ) {
+            if ( ! $fs->move( $file_path, $new_path, true ) ) { 
+                return 'error'; 
+            }
+        } else {
+            // Fallback se FS API não estiver disponível
+            if ( @copy( $file_path, $new_path ) ) { 
+                wp_delete_file( $file_path ); 
+            } else { 
+                return 'error'; 
+            }
+        }
+        
+        if ( false === strpos( $new_path, $uploads['basedir'] ) ) { return 'error'; }
+        $relative = ltrim( str_replace( $uploads['basedir'], '', $new_path ), '/' );
+        
+        update_attached_file( $attachment_id, $new_path );
+        update_post_meta( $attachment_id, '_wp_attached_file', $relative );
+        
+        $meta = wp_generate_attachment_metadata( $attachment_id, $new_path );
+        if ( ! is_wp_error( $meta ) && ! empty( $meta ) ) { 
+            wp_update_attachment_metadata( $attachment_id, $meta ); 
+        }
+        
+        $new_url = trailingslashit( $uploads['baseurl'] ) . $relative;
+        wp_update_post( array( 
+            'ID' => $attachment_id, 
+            'guid' => esc_url_raw( $new_url ), 
+            'post_name' => sanitize_title( $dest ) 
+        ) );
+        
+        $final_path = $new_path;
+        $renamed = true;
+    }
+    
+    // SEMPRE executar estas funções, independente de ter renomeado ou não
+    
+    // 1. Preencher campos de imagem (title, description, caption)
     faciro_fill_image_fields( $attachment_id, $parent_post_id );
     
-    // Remove metadata if option is enabled
+    // 2. Remover metadata EXIF se a opção estiver ativada
     if ( (int) get_option( 'faciro_remove_metadata', 0 ) ) {
-        faciro_remove_image_metadata( $new_path );
+        faciro_remove_image_metadata( $final_path );
         
-        // Also remove metadata from all generated thumbnails
+        // Também remover metadata de todas as miniaturas geradas
         $meta = wp_get_attachment_metadata( $attachment_id );
         if ( $meta && isset( $meta['sizes'] ) ) {
             foreach ( $meta['sizes'] as $size => $size_data ) {
@@ -133,7 +163,8 @@ function faciro_rename_attachment_to_post_title( $attachment_id, $parent_post_id
         }
     }
     
-    return true;
+    // Retornar 'skip' se não renomeou (mas processou outras funções), ou true se renomeou
+    return $renamed ? true : 'skip';
 }}
 add_action( 'save_post', function( $post_id, $post, $update ){
     if ( ! (int) get_option( 'faciro_rename_on_upload', 1 ) ) { return; }
