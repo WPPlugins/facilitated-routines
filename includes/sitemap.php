@@ -168,13 +168,25 @@ function faciro_get_featured_image_data( $post_id ) {
         return null;
     }
 
+    // Obter o título completo do post sem truncamento
+    $post_title = get_the_title( $post_id );
+    // Remover &hellip; (tanto a entidade HTML quanto os caracteres reais)
+    $post_title = str_replace( array( '&hellip;', '…', '[…]', '[&hellip;]' ), '', $post_title );
+    $post_title = trim( $post_title );
+    
+    // Obter o caption/excerpt da imagem
+    $caption = $image_post->post_excerpt ? wp_filter_nohtml_kses( $image_post->post_excerpt ) : '';
+    // Remover &hellip; do caption também
+    $caption = str_replace( array( '&hellip;', '…', '[…]', '[&hellip;]' ), '', $caption );
+    $caption = trim( $caption );
+
     // Retorna um array com o local, título e legenda da imagem
     return array(
         'loc' => $image_url[0],
-        // Usa o ID do post para obter o título do post.
-        'title' => esc_html( get_the_title( $post_id ) ), 
-        // Usa post_excerpt para a legenda da imagem, tratando tags para XML
-        'caption' => wp_filter_nohtml_kses( $image_post->post_excerpt )
+        // Usa o título do post sem &hellip;
+        'title' => esc_html( $post_title ), 
+        // Usa post_excerpt para a legenda da imagem sem &hellip;
+        'caption' => $caption
     );
 }
 
