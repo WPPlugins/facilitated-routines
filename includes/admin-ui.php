@@ -1,13 +1,67 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/**
+ * Adiciona headers para prevenir cache nas páginas do plugin
+ * Garante que as atualizações do plugin sejam sempre refletidas imediatamente
+ * 
+ * Esta função é chamada em:
+ * 1. Todas as funções de renderização de páginas do plugin
+ * 2. Hook admin_init para páginas do plugin
+ * 3. Hook wp_ajax_faciro_ para requisições AJAX do plugin
+ * 
+ * Headers aplicados:
+ * - Cache-Control: no-cache, no-store, must-revalidate, max-age=0
+ * - Pragma: no-cache
+ * - Expires: 0
+ * - Vary: *
+ * - Last-Modified: timestamp atual
+ * - ETag: hash único baseado no tempo e versão do plugin
+ * - X-Accel-Expires: 0 (para Nginx)
+ * - X-Cache-Control: no-cache (para proxies)
+ */
+function faciro_add_no_cache_headers() {
+    // Prevenir cache do navegador
+    header( 'Cache-Control: no-cache, no-store, must-revalidate, max-age=0' );
+    header( 'Pragma: no-cache' );
+    header( 'Expires: 0' );
+    
+    // Prevenir cache de proxy/CDN
+    header( 'Vary: *' );
+    header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s' ) . ' GMT' );
+    header( 'ETag: "' . md5( time() . FACIRO_VERSION ) . '"' );
+    
+    // Headers adicionais para garantir que não há cache
+    header( 'X-Accel-Expires: 0' );
+    header( 'X-Cache-Control: no-cache' );
+}
+
+// Hook para garantir que todas as páginas do plugin tenham headers anti-cache
+add_action( 'admin_init', function() {
+    // Verificar se estamos em uma página do plugin
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- No nonce needed for page detection
+    if ( isset( $_GET['page'] ) ) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- No nonce needed for page detection
+        $page = sanitize_text_field( wp_unslash( $_GET['page'] ) );
+        if ( strpos( $page, 'facilitated-routines' ) === 0 ) {
+            // Adicionar headers anti-cache para todas as páginas do plugin
+            faciro_add_no_cache_headers();
+        }
+    }
+}, 1 ); // Prioridade alta para garantir que seja executado antes de outros hooks
+
+// Hook para garantir que requisições AJAX do plugin também tenham headers anti-cache
+add_action( 'wp_ajax_faciro_', function() {
+    faciro_add_no_cache_headers();
+}, 1 );
+
 add_action( 'admin_menu', function(){
     
     // 1. Menu principal (Top-Level Menu)
     // O menu principal é criado com o 'menu_title' vazio ('') para não ser listado novamente como submenu.
     add_menu_page(
-        'Facilitated Routines', // page_title (Título que aparece na aba do navegador)
-        'Facilitated Routines', // menu_title (Título que aparece no menu lateral)
+        __( 'Facilitated Routines', 'facilitated-routines' ), // page_title (Título que aparece na aba do navegador)
+        __( 'Facilitated Routines', 'facilitated-routines' ), // menu_title (Título que aparece no menu lateral)
         'manage_options',
         'facilitated-routines',
         'faciro_render_main_page',
@@ -20,7 +74,7 @@ add_action( 'admin_menu', function(){
     // É ESSENCIAL para evitar que o título 'Facilitated Routines' apareça na lista de submenus.
     add_submenu_page(
         'facilitated-routines', // parent_slug
-        'Facilitated Routines', // page_title (Pode ser o nome completo para o title da página)
+        __( 'Facilitated Routines', 'facilitated-routines' ), // page_title (Pode ser o nome completo para o title da página)
         '', // menu_title (Título vazio para que ele não apareça como um item extra na lista de submenus)
         'manage_options',
         'facilitated-routines', // menu_slug (O mesmo do menu principal)
@@ -32,8 +86,8 @@ add_action( 'admin_menu', function(){
     // Submenu - IA Track
     add_submenu_page(
         'facilitated-routines',
-        'IA Track',
-        'IA Track', // Apenas o nome do submenu
+        __( 'IA Track', 'facilitated-routines' ),
+        __( 'IA Track', 'facilitated-routines' ), // Apenas o nome do submenu
         'manage_options',
         'facilitated-routines-ia-track',
         'faciro_render_ia_track_page'
@@ -42,8 +96,8 @@ add_action( 'admin_menu', function(){
     // Submenu - Links
     add_submenu_page(
         'facilitated-routines',
-        'Links',
-        'Links', // Apenas o nome do submenu
+        __( 'Links', 'facilitated-routines' ),
+        __( 'Links', 'facilitated-routines' ), // Apenas o nome do submenu
         'manage_options',
         'facilitated-routines-links',
         'faciro_render_broken_links_page'
@@ -52,8 +106,8 @@ add_action( 'admin_menu', function(){
     // Submenu - 404 Monitor
     add_submenu_page(
         'facilitated-routines',
-        '404 Monitor',
-        '404 Monitor', // Apenas o nome do submenu
+        __( '404 Monitor', 'facilitated-routines' ),
+        __( '404 Monitor', 'facilitated-routines' ), // Apenas o nome do submenu
         'manage_options',
         'facilitated-routines-404-monitor',
         'faciro_render_404_monitor_page'
@@ -62,8 +116,8 @@ add_action( 'admin_menu', function(){
     // Submenu - Media Tools
     add_submenu_page(
         'facilitated-routines',
-        'Media Tools',
-        'Media Tools', // Apenas o nome do submenu
+        __( 'Media Tools', 'facilitated-routines' ),
+        __( 'Media Tools', 'facilitated-routines' ), // Apenas o nome do submenu
         'manage_options',
         'facilitated-routines-media-tools',
         'faciro_render_media_tools_page'
@@ -72,8 +126,8 @@ add_action( 'admin_menu', function(){
     // Submenu - Settings
     add_submenu_page(
         'facilitated-routines',
-        'Settings',
-        'Settings', // Apenas o nome do submenu
+        __( 'Settings', 'facilitated-routines' ),
+        __( 'Settings', 'facilitated-routines' ), // Apenas o nome do submenu
         'manage_options',
         'facilitated-routines-settings',
         'faciro_render_settings_page'
@@ -993,7 +1047,11 @@ add_action( 'admin_enqueue_scripts', function( $hook ){
 } );
 
 function faciro_render_main_page(){
-    if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
+    if ( ! current_user_can( 'manage_options' ) ) { return; }
+    
+    // Adicionar headers para prevenir cache
+    faciro_add_no_cache_headers();
+    ?>
     <div class="wrap">
         <h1>
             <?php echo esc_html__( 'Facilitated Routines', 'facilitated-routines' ); ?>
@@ -1055,7 +1113,11 @@ function faciro_render_main_page(){
 <?php }
 
 function faciro_render_broken_links_page(){
-    if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
+    if ( ! current_user_can( 'manage_options' ) ) { return; }
+    
+    // Adicionar headers para prevenir cache
+    faciro_add_no_cache_headers();
+    ?>
     <div class="wrap">
         <h1>
             <?php echo esc_html__( 'Links', 'facilitated-routines' ); ?>
@@ -1128,7 +1190,11 @@ function faciro_render_broken_links_page(){
 <?php }
 
 function faciro_render_media_tools_page(){
-    if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
+    if ( ! current_user_can( 'manage_options' ) ) { return; }
+    
+    // Adicionar headers para prevenir cache
+    faciro_add_no_cache_headers();
+    ?>
     <div class="wrap">
         <h1>
             <?php echo esc_html__( 'Media Tools', 'facilitated-routines' ); ?>
@@ -1217,7 +1283,11 @@ function faciro_render_media_tools_page(){
 <?php }
 
 function faciro_render_404_monitor_page(){
-    if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
+    if ( ! current_user_can( 'manage_options' ) ) { return; }
+    
+    // Adicionar headers para prevenir cache
+    faciro_add_no_cache_headers();
+    ?>
     <div class="wrap">
         <h1>
             <?php echo esc_html__( '404 Monitor', 'facilitated-routines' ); ?>
@@ -1304,7 +1374,11 @@ function faciro_render_404_monitor_page(){
 <?php }
 
 function faciro_render_settings_page(){
-    if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
+    if ( ! current_user_can( 'manage_options' ) ) { return; }
+    
+    // Adicionar headers para prevenir cache
+    faciro_add_no_cache_headers();
+    ?>
     <div class="wrap">
         <h1>
             <?php echo esc_html__( 'Settings', 'facilitated-routines' ); ?>
@@ -1906,7 +1980,11 @@ function faciro_render_settings_page(){
 <?php }
 
 function faciro_render_ia_track_page(){
-    if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
+    if ( ! current_user_can( 'manage_options' ) ) { return; }
+    
+    // Adicionar headers para prevenir cache
+    faciro_add_no_cache_headers();
+    ?>
     <div class="wrap">
         <h1>
             <?php echo esc_html__( 'IA Track', 'facilitated-routines' ); ?>

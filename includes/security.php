@@ -19,7 +19,11 @@ function faciro_sec_write_htaccess( $dir ) {
         if ( strpos( $current, faciro_sec_marker() ) !== 0 ) { return false; }
     }
     $ok = @file_put_contents( $file, $content );
-    if ( $ok === false ) { faciro_register_error( sprintf( 'Sem permissão para gravar .htaccess em %s', $dir ) ); return false; }
+    if ( $ok === false ) { 
+        // translators: %s is the directory path where .htaccess file could not be written
+        faciro_register_error( sprintf( __( 'No permission to write .htaccess in %s', 'facilitated-routines' ), $dir ) ); 
+        return false; 
+    }
     return true;
 }
 function faciro_sec_remove_managed_htaccess( $dir ) {

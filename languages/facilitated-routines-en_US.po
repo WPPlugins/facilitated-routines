@@ -1,0 +1,133 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Facilitated Routines 2.6.40\n"
+"POT-Creation-Date: 2025-01-14 15:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: facilitated-routines\n"
+"Language: en_US\n"
+
+#: includes/admin-ui.php
+msgid "Settings"
+msgstr "Settings"
+
+#: includes/admin-ui.php
+msgid "Images"
+msgstr "Images"
+
+#: includes/admin-ui.php
+msgid "Tools"
+msgstr "Tools"
+
+#: includes/admin-ui.php
+msgid "SEO friendly images"
+msgstr "SEO friendly images"
+
+#: includes/admin-ui.php
+msgid "Renames the image file to the post title slug."
+msgstr "Renames the image file to the post title slug."
+
+#: includes/admin-ui.php
+msgid "Generate all thumbnails on demand"
+msgstr "Generate all thumbnails on demand"
+
+#: includes/admin-ui.php
+msgid "Generates all sizes when needed by the site."
+msgstr "Generates all sizes when needed by the site."
+
+#: includes/admin-ui.php
+msgid "Optimize all images on demand"
+msgstr "Optimize all images on demand"
+
+#: includes/admin-ui.php
+msgid "Activates the included module for optimization when requested."
+msgstr "Activates the included module for optimization when requested."
+
+#: includes/admin-ui.php
+msgid "Generate WebP versions"
+msgstr "Generate WebP versions"
+
+#: includes/admin-ui.php
+msgid "Creates WebP versions of images when possible."
+msgstr "Creates WebP versions of images when possible."
+
+#: includes/admin-ui.php
+msgid "Cache prevention enabled"
+msgstr "Cache prevention enabled"
+
+#: includes/admin-ui.php
+msgid "Prevents browser and server caching for all plugin pages"
+msgstr "Prevents browser and server caching for all plugin pages"
+
+#: includes/admin-ui.php
+msgid "Ensures immediate visibility of plugin updates"
+msgstr "Ensures immediate visibility of plugin updates"
+
+#: includes/admin-ui.php
+msgid "Anti-cache headers applied automatically"
+msgstr "Anti-cache headers applied automatically"
+
+#: includes/admin-ui.php
+msgid "Facilitated Routines"
+msgstr "Facilitated Routines"
+
+#: includes/admin-ui.php
+msgid "IA Track"
+msgstr "IA Track"
+
+#: includes/admin-ui.php
+msgid "Links"
+msgstr "Links"
+
+#: includes/admin-ui.php
+msgid "404 Monitor"
+msgstr "404 Monitor"
+
+#: includes/admin-ui.php
+msgid "Media Tools"
+msgstr "Media Tools"
+
+#: includes/admin-ui.php
+msgid "Settings"
+msgstr "Settings"
+
+#: includes/security.php
+msgid "No permission to write .htaccess in %s"
+msgstr "No permission to write .htaccess in %s"
+
+#: includes/admin-ui.php
+msgid "Find and remove broken links from your website content, and find pages without internal/external links."
+msgstr "Find and remove broken links from your website content, and find pages without internal/external links."
+
+#: includes/admin-ui.php
+msgid "Find pages without internal links"
+msgstr "Find pages without internal links"
+
+#: includes/admin-ui.php
+msgid "Find published posts and pages that do not contain any internal links. This helps identify content that may need better internal linking for SEO."
+msgstr "Find published posts and pages that do not contain any internal links. This helps identify content that may need better internal linking for SEO."
+
+#: includes/admin-ui.php
+msgid "Find pages without external links"
+msgstr "Find pages without external links"
+
+#: includes/admin-ui.php
+msgid "Find published posts and pages that do not contain any external links. This helps identify content that may need external references for better authority and credibility."
+msgstr "Find published posts and pages that do not contain any external links. This helps identify content that may need external references for better authority and credibility."
+
+#: includes/admin-ui.php
+msgid "Create or edit the llms.txt file for your website. This file provides information about your site for AI models and language learning systems."
+msgstr "Create or edit the llms.txt file for your website. This file provides information about your site for AI models and language learning systems."
+
+#: includes/admin-ui.php
+msgid "Create or edit the robots.txt file for your website. This file tells search engines how to crawl your site."
+msgstr "Create or edit the robots.txt file for your website. This file tells search engines how to crawl your site."
+
+#: includes/admin-ui.php
+msgid "Create or edit the ads.txt file for your website. This file helps advertisers verify authorized digital sellers for your website."
+msgstr "Create or edit the ads.txt file for your website. This file helps advertisers verify authorized digital sellers for your website."
+
+#: includes/admin-ui.php
+msgid "Generate XML sitemaps for better SEO. Configure which content types to include and enable automatic updates."
+msgstr "Generate XML sitemaps for better SEO. Configure which content types to include and enable automatic updates."

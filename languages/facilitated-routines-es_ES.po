@@ -811,3 +811,83 @@ msgstr "Monitoreo 404 desactivado"
 #: includes/ia-track.php
 msgid "Settings saved successfully."
 msgstr "Configuración guardada exitosamente."
+
+#: includes/admin-ui.php
+msgid "Cache prevention enabled"
+msgstr "Prevención de cache habilitada"
+
+#: includes/admin-ui.php
+msgid "Prevents browser and server caching for all plugin pages"
+msgstr "Previene cache del navegador y servidor para todas las páginas del plugin"
+
+#: includes/admin-ui.php
+msgid "Ensures immediate visibility of plugin updates"
+msgstr "Garantiza visibilidad inmediata de las actualizaciones del plugin"
+
+#: includes/admin-ui.php
+msgid "Anti-cache headers applied automatically"
+msgstr "Cabeceras anti-cache aplicadas automáticamente"
+
+#: includes/admin-ui.php
+msgid "Facilitated Routines"
+msgstr "Facilitated Routines"
+
+#: includes/admin-ui.php
+msgid "IA Track"
+msgstr "IA Track"
+
+#: includes/admin-ui.php
+msgid "Links"
+msgstr "Enlaces"
+
+#: includes/admin-ui.php
+msgid "404 Monitor"
+msgstr "Monitor 404"
+
+#: includes/admin-ui.php
+msgid "Media Tools"
+msgstr "Herramientas de Medios"
+
+#: includes/admin-ui.php
+msgid "Settings"
+msgstr "Configuración"
+
+#: includes/security.php
+msgid "No permission to write .htaccess in %s"
+msgstr "Sin permiso para escribir .htaccess en %s"
+
+#: includes/admin-ui.php
+msgid "Find and remove broken links from your website content, and find pages without internal/external links."
+msgstr "Encuentra y elimina enlaces rotos del contenido de tu sitio web, y encuentra páginas sin enlaces internos/externos."
+
+#: includes/admin-ui.php
+msgid "Find pages without internal links"
+msgstr "Encontrar páginas sin enlaces internos"
+
+#: includes/admin-ui.php
+msgid "Find published posts and pages that do not contain any internal links. This helps identify content that may need better internal linking for SEO."
+msgstr "Encuentra posts y páginas publicados que no contienen enlaces internos. Esto ayuda a identificar contenido que puede necesitar mejor enlazado interno para SEO."
+
+#: includes/admin-ui.php
+msgid "Find pages without external links"
+msgstr "Encontrar páginas sin enlaces externos"
+
+#: includes/admin-ui.php
+msgid "Find published posts and pages that do not contain any external links. This helps identify content that may need external references for better authority and credibility."
+msgstr "Encuentra posts y páginas publicados que no contienen enlaces externos. Esto ayuda a identificar contenido que puede necesitar referencias externas para mejor autoridad y credibilidad."
+
+#: includes/admin-ui.php
+msgid "Create or edit the llms.txt file for your website. This file provides information about your site for AI models and language learning systems."
+msgstr "Crea o edita el archivo llms.txt para tu sitio web. Este archivo proporciona información sobre tu sitio para modelos de IA y sistemas de aprendizaje de idiomas."
+
+#: includes/admin-ui.php
+msgid "Create or edit the robots.txt file for your website. This file tells search engines how to crawl your site."
+msgstr "Crea o edita el archivo robots.txt para tu sitio web. Este archivo le dice a los motores de búsqueda cómo rastrear tu sitio."
+
+#: includes/admin-ui.php
+msgid "Create or edit the ads.txt file for your website. This file helps advertisers verify authorized digital sellers for your website."
+msgstr "Crea o edita el archivo ads.txt para tu sitio web. Este archivo ayuda a los anunciantes a verificar vendedores digitales autorizados para tu sitio web."
+
+#: includes/admin-ui.php
+msgid "Generate XML sitemaps for better SEO. Configure which content types to include and enable automatic updates."
+msgstr "Genera sitemaps XML para mejor SEO. Configura qué tipos de contenido incluir y habilita actualizaciones automáticas."
