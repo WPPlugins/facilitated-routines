@@ -3,7 +3,7 @@ Tested up to: 6.8
 Contributors: lucasferrazseo
 Tags: seo, performance, image, broken links, automation
 Requires at least: 6.8
-Stable tag: 2.6.39
+Stable tag: 2.6.40
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,7 @@ Facilitated Routines brings together useful routines for sites that publish a lo
 * Sitemap generation for posts, pages, custom post types, authors and news with automatic updates
 * Easy edit robots.txt, ads.txt and llms.txt
 * Track bots and AI access
+* Find pages without internal or external links
 
 == Installation ==
 

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Facilitated Routines 2.6.31\n"
-"POT-Creation-Date: 2025-01-09 15:00+0000\n"
+"Project-Id-Version: Facilitated Routines 2.6.39\n"
+"POT-Creation-Date: 2025-01-14 15:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -107,10 +107,6 @@ msgstr "Encontrar Imagens Quebradas"
 #: includes/admin-ui.php
 msgid "Search for missing images in post content and featured images, with progress."
 msgstr "Procura por imagens em falta no conteúdo de posts e imagens destacadas, com progresso."
-
-#: includes/admin-ui.php
-msgid "Find Broken Images"
-msgstr "Procurar Imagens Quebradas"
 
 #: includes/admin-ui.php
 msgid "Remove All Broken Images"
@@ -316,6 +312,90 @@ msgstr "Remover ficheiro README do WordPress"
 msgid "Removes README.html file that may expose WordPress version"
 msgstr "Remove ficheiro README.html que pode expor a versão do WordPress"
 
+#: facilitated-routines.php
+msgid "Requirements not met"
+msgstr "Requisitos não cumpridos"
+
+#: facilitated-routines.php
+msgid "WordPress %1$s and PHP %2$s required."
+msgstr "WordPress %1$s e PHP %2$s necessários."
+
+#: facilitated-routines.php
+msgid "Missing files"
+msgstr "Ficheiros em falta"
+
+#: facilitated-routines.php
+msgid "The modules below were not found and activation was interrupted:"
+msgstr "Os módulos abaixo não foram encontrados e a ativação foi interrompida:"
+
+#: facilitated-routines.php
+msgid "Please resend the complete plugin."
+msgstr "Por favor, reenvie o plugin completo."
+
+#: facilitated-routines.php
+msgid "problems loading modules:"
+msgstr "problemas ao carregar módulos:"
+
+#: includes/sitemap.php
+msgid "Unauthorized"
+msgstr "Não autorizado"
+
+#: includes/sitemap.php
+msgid "Rewrite rules flushed successfully"
+msgstr "Regras de reescrita atualizadas com sucesso"
+
+#: includes/sitemap.php
+msgid "Sitemap:"
+msgstr "Sitemap:"
+
+#: includes/sitemap.php
+msgid "As rewrite rules não estão ativas ou não foram salvas."
+msgstr "As regras de reescrita não estão ativas ou não foram salvas."
+
+#: includes/sitemap.php
+msgid "Recomendamos que você"
+msgstr "Recomendamos que você"
+
+#: includes/sitemap.php
+msgid "Salvar Links Permanentes"
+msgstr "Salvar Links Permanentes"
+
+#: includes/sitemap.php
+msgid "ou"
+msgstr "ou"
+
+#: includes/sitemap.php
+msgid "Forçar Flush via AJAX"
+msgstr "Forçar Flush via AJAX"
+
+#: includes/sitemap.php
+msgid "Sitemap not found"
+msgstr "Sitemap não encontrado"
+
+#: includes/admin-ui.php
+msgid "Fill image title"
+msgstr "Preencher título da imagem"
+
+#: includes/admin-ui.php
+msgid "Automatically fills the image title field with the post title when renaming images."
+msgstr "Preenche automaticamente o campo título da imagem com o título do post ao renomear imagens."
+
+#: includes/admin-ui.php
+msgid "Fill image description"
+msgstr "Preencher descrição da imagem"
+
+#: includes/admin-ui.php
+msgid "Automatically fills the image description field with the post excerpt or content."
+msgstr "Preenche automaticamente o campo descrição da imagem com o resumo ou conteúdo do post."
+
+#: includes/admin-ui.php
+msgid "Fill image caption"
+msgstr "Preencher legenda da imagem"
+
+#: includes/admin-ui.php
+msgid "Automatically fills the image caption field with the post excerpt."
+msgstr "Preenche automaticamente o campo legenda da imagem com o resumo do post."
+
 #: includes/admin-ui.php
 msgid "Save Security Settings"
 msgstr "Guardar Configurações de Segurança"
@@ -339,3 +419,395 @@ msgstr "sem imagem destacada"
 #: includes/find-missing-featured.php
 msgid "Edit post"
 msgstr "Editar post"
+
+#: includes/admin-ui.php
+msgid "Facilitated Routines"
+msgstr "Facilitated Routines"
+
+#: includes/admin-ui.php
+msgid "Automate repetitive tasks and optimize your WordPress"
+msgstr "Automatize tarefas repetitivas e otimize o seu WordPress"
+
+#: includes/admin-ui.php
+msgid "Bulk rename"
+msgstr "Renomeação em massa"
+
+#: includes/admin-ui.php
+msgid "Renames the featured image files of all posts to the slug of each post title, with progress."
+msgstr "Renomeia os ficheiros de imagens destacadas de todos os posts para o slug do título de cada post, com progresso."
+
+#: includes/admin-ui.php
+msgid "Clean unused media"
+msgstr "Limpar média não utilizada"
+
+#: includes/admin-ui.php
+msgid "Removes image attachments not used in post and page content and not set as featured."
+msgstr "Remove anexos de imagem não utilizados no conteúdo de posts e páginas e não definidos como destacados."
+
+#: includes/admin-ui.php
+msgid "Find posts without featured image"
+msgstr "Encontrar posts sem imagem destacada"
+
+#: includes/admin-ui.php
+msgid "List posts without featured images with progress."
+msgstr "Lista posts sem imagens destacadas com progresso."
+
+#: includes/admin-ui.php
+msgid "Find broken images"
+msgstr "Encontrar imagens quebradas"
+
+#: includes/admin-ui.php
+msgid "Search for missing images in post content and featured images, with progress."
+msgstr "Procura por imagens em falta no conteúdo de posts e imagens destacadas, com progresso."
+
+#: includes/admin-ui.php
+msgid "Import and export"
+msgstr "Importar e exportar"
+
+#: includes/admin-ui.php
+msgid "Use native WordPress tools to import or export posts."
+msgstr "Use as ferramentas nativas do WordPress para importar ou exportar posts."
+
+#: includes/admin-ui.php
+msgid "Image settings"
+msgstr "Configurações de imagem"
+
+#: includes/admin-ui.php
+msgid "Configure how the plugin manages your images for better performance and SEO."
+msgstr "Configure como o plugin gere as suas imagens para melhor performance e SEO."
+
+#: includes/admin-ui.php
+msgid "Performance and security"
+msgstr "Performance e segurança"
+
+#: includes/admin-ui.php
+msgid "Optimize your WordPress performance and security with these advanced settings."
+msgstr "Otimize a performance e segurança do seu WordPress com estas configurações avançadas."
+
+#: includes/admin-ui.php
+msgid "Security settings"
+msgstr "Configurações de segurança"
+
+#: includes/admin-ui.php
+msgid "Protect your WordPress with these advanced security settings."
+msgstr "Proteja o seu WordPress com estas configurações avançadas de segurança."
+
+#: includes/admin-ui.php
+msgid "Warning:"
+msgstr "Aviso:"
+
+#: includes/admin-ui.php
+msgid "Some options may affect site functionality."
+msgstr "Algumas opções podem afetar a funcionalidade do site."
+
+#: includes/admin-ui.php
+msgid "Creates .htaccess file in uploads folder to block script execution"
+msgstr "Cria ficheiro .htaccess na pasta uploads para bloquear execução de scripts"
+
+#: includes/admin-ui.php
+msgid "Creates .htaccess file in wp-content folder for enhanced security"
+msgstr "Cria ficheiro .htaccess na pasta wp-content para maior segurança"
+
+#: includes/admin-ui.php
+msgid "Creates .htaccess file in wp-includes folder for additional protection"
+msgstr "Cria ficheiro .htaccess na pasta wp-includes para proteção adicional"
+
+#: includes/admin-ui.php
+msgid "Removes README.html file that may expose WordPress version"
+msgstr "Remove ficheiro README.html que pode expor a versão do WordPress"
+
+#: includes/admin-ui.php
+msgid "Welcome to Facilitated Routines"
+msgstr "Bem-vindo ao Facilitated Routines"
+
+#: includes/admin-ui.php
+msgid "Choose a tool from the menu to get started:"
+msgstr "Escolha uma ferramenta do menu para começar:"
+
+#: includes/admin-ui.php
+msgid "IA Track"
+msgstr "IA Track"
+
+#: includes/admin-ui.php
+msgid "Track visits from AI platforms like ChatGPT, Gemini, and other AI tools."
+msgstr "Rastreie visitas de plataformas de IA como ChatGPT, Gemini e outras ferramentas de IA."
+
+#: includes/admin-ui.php
+msgid "Open IA Track"
+msgstr "Abrir IA Track"
+
+#: includes/admin-ui.php
+msgid "Find Broken Links"
+msgstr "Encontrar Links Quebrados"
+
+#: includes/admin-ui.php
+msgid "Find and remove broken links from your website content."
+msgstr "Encontre e remova links quebrados do conteúdo do seu site."
+
+#: includes/admin-ui.php
+msgid "Open Find Broken Links"
+msgstr "Abrir Encontrar Links Quebrados"
+
+#: includes/admin-ui.php
+msgid "404 Monitor"
+msgstr "Monitor 404"
+
+#: includes/admin-ui.php
+msgid "Monitor all 404 errors on your website."
+msgstr "Monitore todos os erros 404 do seu site."
+
+#: includes/admin-ui.php
+msgid "Open 404 Monitor"
+msgstr "Abrir Monitor 404"
+
+#: includes/admin-ui.php
+msgid "Media Tools"
+msgstr "Ferramentas de Média"
+
+#: includes/admin-ui.php
+msgid "Manage and optimize your website media and images."
+msgstr "Gerencie e otimize a média e imagens do seu site."
+
+#: includes/admin-ui.php
+msgid "Open Media Tools"
+msgstr "Abrir Ferramentas de Média"
+
+#: includes/admin-ui.php
+msgid "Need to configure plugin options?"
+msgstr "Precisa configurar as opções do plugin?"
+
+#: includes/admin-ui.php
+msgid "Go to Settings"
+msgstr "Ir para Configurações"
+
+#: includes/admin-ui.php
+msgid "Find and remove broken links from your website content"
+msgstr "Encontre e remova links quebrados do conteúdo do seu site"
+
+#: includes/admin-ui.php
+msgid "Back to Main Page"
+msgstr "Voltar à Página Principal"
+
+#: includes/admin-ui.php
+msgid "Find broken links"
+msgstr "Encontrar links quebrados"
+
+#: includes/admin-ui.php
+msgid "Find and remove broken links from your website content. This will scan all posts and pages for links that return 404 or other error codes."
+msgstr "Encontre e remova links quebrados do conteúdo do seu site. Isso irá escanear todos os posts e páginas em busca de links que retornam 404 ou outros códigos de erro."
+
+#: includes/admin-ui.php
+msgid "Broken links found"
+msgstr "Links quebrados encontrados"
+
+#: includes/admin-ui.php
+msgid "Remove all broken links"
+msgstr "Remover todos os links quebrados"
+
+#: includes/admin-ui.php
+msgid "Manage and optimize your website media"
+msgstr "Gerencie e otimize a média do seu site"
+
+#: includes/admin-ui.php
+msgid "Monitor all 404 errors on your website"
+msgstr "Monitore todos os erros 404 do seu site"
+
+#: includes/admin-ui.php
+msgid "Monitor all 404 errors on your website. View URLs that visitors tried to access but don't exist, along with details like referrer, IP address, and access count."
+msgstr "Monitore todos os erros 404 do seu site. Veja URLs que os visitantes tentaram acessar mas não existem, junto com detalhes como referrer, endereço IP e contagem de acessos."
+
+#: includes/admin-ui.php
+msgid "Monitor Settings"
+msgstr "Configurações do Monitor"
+
+#: includes/admin-ui.php
+msgid "Enable 404 monitoring"
+msgstr "Habilitar monitoramento 404"
+
+#: includes/admin-ui.php
+msgid "When enabled, the plugin will automatically log all 404 errors on your website."
+msgstr "Quando habilitado, o plugin irá automaticamente registrar todos os erros 404 do seu site."
+
+#: includes/admin-ui.php
+msgid "Save"
+msgstr "Guardar"
+
+#: includes/admin-ui.php
+msgid "Refresh list"
+msgstr "Atualizar lista"
+
+#: includes/admin-ui.php
+msgid "Clear all logs"
+msgstr "Limpar todos os logs"
+
+#: includes/admin-ui.php
+msgid "Total 404s"
+msgstr "Total de 404s"
+
+#: includes/admin-ui.php
+msgid "Today"
+msgstr "Hoje"
+
+#: includes/admin-ui.php
+msgid "This week"
+msgstr "Esta semana"
+
+#: includes/admin-ui.php
+msgid "This month"
+msgstr "Este mês"
+
+#: includes/admin-ui.php
+msgid "Loading 404 logs..."
+msgstr "Carregando logs 404..."
+
+#: includes/admin-ui.php
+msgid "Configure plugin options and settings"
+msgstr "Configure as opções e configurações do plugin"
+
+#: includes/admin-ui.php
+msgid "Technical SEO"
+msgstr "SEO Técnico"
+
+#: includes/admin-ui.php
+msgid "Automatically improve your website SEO by adding missing attributes to images and links."
+msgstr "Melhore automaticamente o SEO do seu site adicionando atributos ausentes às imagens e links."
+
+#: includes/admin-ui.php
+msgid "Alt & title to images"
+msgstr "Alt e título para imagens"
+
+#: includes/admin-ui.php
+msgid "Automatically adds alt and title attributes to all images in front-end, unless they already have them."
+msgstr "Adiciona automaticamente atributos alt e title a todas as imagens no frontend, a menos que já os tenham."
+
+#: includes/admin-ui.php
+msgid "Title to links"
+msgstr "Título para links"
+
+#: includes/admin-ui.php
+msgid "Automatically adds title attributes to all links in front-end, unless they already have them."
+msgstr "Adiciona automaticamente atributos title a todos os links no frontend, a menos que já os tenham."
+
+#: includes/admin-ui.php
+msgid "\"noreferrer noopener external\" to external links"
+msgstr "\"noreferrer noopener external\" para links externos"
+
+#: includes/admin-ui.php
+msgid "Automatically adds rel=\"noreferrer noopener external\" to all external links in front-end, unless they already have it."
+msgstr "Adiciona automaticamente rel=\"noreferrer noopener external\" a todos os links externos no frontend, a menos que já o tenham."
+
+#: includes/admin-ui.php
+msgid "\"nofollow\" to external links"
+msgstr "\"nofollow\" para links externos"
+
+#: includes/admin-ui.php
+msgid "Automatically adds rel=\"nofollow\" to all external links in front-end, unless they already have it."
+msgstr "Adiciona automaticamente rel=\"nofollow\" a todos os links externos no frontend, a menos que já o tenham."
+
+#: includes/broken-links.php
+msgid "Found %d posts and pages to scan"
+msgstr "Encontrados %d posts e páginas para escanear"
+
+#: includes/broken-links.php
+msgid "Remover Link"
+msgstr "Remover Link"
+
+#: includes/broken-links.php
+msgid "Settings saved successfully."
+msgstr "Configurações guardadas com sucesso."
+
+#: includes/404-monitor.php
+msgid "Monitor 404"
+msgstr "Monitor 404"
+
+#: includes/404-monitor.php
+msgid "Monitor 404 - Faciro"
+msgstr "Monitor 404 - Faciro"
+
+#: includes/404-monitor.php
+msgid "Atualizar"
+msgstr "Atualizar"
+
+#: includes/404-monitor.php
+msgid "Limpar Todos os Logs"
+msgstr "Limpar Todos os Logs"
+
+#: includes/404-monitor.php
+msgid "Estatísticas"
+msgstr "Estatísticas"
+
+#: includes/404-monitor.php
+msgid "URL"
+msgstr "URL"
+
+#: includes/404-monitor.php
+msgid "Referer"
+msgstr "Referer"
+
+#: includes/404-monitor.php
+msgid "User Agent"
+msgstr "User Agent"
+
+#: includes/404-monitor.php
+msgid "País"
+msgstr "País"
+
+#: includes/404-monitor.php
+msgid "Data/Hora"
+msgstr "Data/Hora"
+
+#: includes/404-monitor.php
+msgid "Visitas"
+msgstr "Visitas"
+
+#: includes/404-monitor.php
+msgid "Ações"
+msgstr "Ações"
+
+#: includes/404-monitor.php
+msgid "Carregando..."
+msgstr "Carregando..."
+
+#: includes/404-monitor.php
+msgid "Permissão negada"
+msgstr "Permissão negada"
+
+#: includes/404-monitor.php
+msgid "Nonce inválido"
+msgstr "Nonce inválido"
+
+#: includes/404-monitor.php
+msgid "Erro ao buscar logs: %s"
+msgstr "Erro ao buscar logs: %s"
+
+#: includes/404-monitor.php
+msgid "Logs limpos com sucesso"
+msgstr "Logs limpos com sucesso"
+
+#: includes/404-monitor.php
+msgid "Erro ao limpar logs: %s"
+msgstr "Erro ao limpar logs: %s"
+
+#: includes/404-monitor.php
+msgid "ID do log inválido"
+msgstr "ID do log inválido"
+
+#: includes/404-monitor.php
+msgid "Log excluído com sucesso"
+msgstr "Log excluído com sucesso"
+
+#: includes/404-monitor.php
+msgid "Erro ao excluir log: %s"
+msgstr "Erro ao excluir log: %s"
+
+#: includes/404-monitor.php
+msgid "Monitoramento 404 ativado"
+msgstr "Monitoramento 404 ativado"
+
+#: includes/404-monitor.php
+msgid "Monitoramento 404 desativado"
+msgstr "Monitoramento 404 desativado"
+
+#: includes/ia-track.php
+msgid "Settings saved successfully."
+msgstr "Configurações guardadas com sucesso."

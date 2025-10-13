@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Facilitated Routines 2.6.31\n"
-"POT-Creation-Date: 2025-01-09 15:00+0000\n"
+"Project-Id-Version: Facilitated Routines 2.6.39\n"
+"POT-Creation-Date: 2025-01-14 15:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -597,4 +597,300 @@ msgstr ""
 
 #: includes/admin-ui.php
 msgid "Automatically fills the image caption field with the post excerpt."
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Welcome to Facilitated Routines"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Choose a tool from the menu to get started:"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "IA Track"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Track visits from AI platforms like ChatGPT, Gemini, and other AI tools."
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Open IA Track"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Find Broken Links"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Find and remove broken links from your website content."
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Open Find Broken Links"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "404 Monitor"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Monitor all 404 errors on your website."
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Open 404 Monitor"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Media Tools"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Manage and optimize your website media and images."
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Open Media Tools"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Need to configure plugin options?"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Go to Settings"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Find and remove broken links from your website content"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Back to Main Page"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Find broken links"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Find and remove broken links from your website content. This will scan all posts and pages for links that return 404 or other error codes."
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Broken links found"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Remove all broken links"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Manage and optimize your website media"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Monitor all 404 errors on your website"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Monitor all 404 errors on your website. View URLs that visitors tried to access but don't exist, along with details like referrer, IP address, and access count."
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Monitor Settings"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Enable 404 monitoring"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "When enabled, the plugin will automatically log all 404 errors on your website."
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Save"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Refresh list"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Clear all logs"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Total 404s"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Today"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "This week"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "This month"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Loading 404 logs..."
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Configure plugin options and settings"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Technical SEO"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Automatically improve your website SEO by adding missing attributes to images and links."
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Alt & title to images"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Automatically adds alt and title attributes to all images in front-end, unless they already have them."
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Title to links"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Automatically adds title attributes to all links in front-end, unless they already have them."
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "\"noreferrer noopener external\" to external links"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Automatically adds rel=\"noreferrer noopener external\" to all external links in front-end, unless they already have it."
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "\"nofollow\" to external links"
+msgstr ""
+
+#: includes/admin-ui.php
+msgid "Automatically adds rel=\"nofollow\" to all external links in front-end, unless they already have it."
+msgstr ""
+
+#: includes/broken-links.php
+msgid "Found %d posts and pages to scan"
+msgstr ""
+
+#: includes/broken-links.php
+msgid "Remover Link"
+msgstr ""
+
+#: includes/broken-links.php
+msgid "Settings saved successfully."
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Monitor 404"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Monitor 404 - Faciro"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Atualizar"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Limpar Todos os Logs"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Estatísticas"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "URL"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Referer"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "User Agent"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "País"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Data/Hora"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Visitas"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Ações"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Carregando..."
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Permissão negada"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Nonce inválido"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Erro ao buscar logs: %s"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Logs limpos com sucesso"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Erro ao limpar logs: %s"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "ID do log inválido"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Log excluído com sucesso"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Erro ao excluir log: %s"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Monitoramento 404 ativado"
+msgstr ""
+
+#: includes/404-monitor.php
+msgid "Monitoramento 404 desativado"
+msgstr ""
+
+#: includes/ia-track.php
+msgid "Settings saved successfully."
 msgstr ""

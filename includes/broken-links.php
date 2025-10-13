@@ -12,6 +12,10 @@ class FaciroBrokenLinks {
         add_action( 'wp_ajax_faciro_settings_remove_broken_link', array( $this, 'remove_broken_link' ) );
         add_action( 'wp_ajax_faciro_settings_prepare_remove_all_broken_links', array( $this, 'prepare_remove_all_broken_links' ) );
         add_action( 'wp_ajax_faciro_settings_process_remove_all_broken_links', array( $this, 'process_remove_all_broken_links' ) );
+        add_action( 'wp_ajax_faciro_settings_prepare_pages_without_internal_links', array( $this, 'prepare_pages_without_internal_links' ) );
+        add_action( 'wp_ajax_faciro_settings_process_pages_without_internal_links', array( $this, 'process_pages_without_internal_links' ) );
+        add_action( 'wp_ajax_faciro_settings_prepare_pages_without_external_links', array( $this, 'prepare_pages_without_external_links' ) );
+        add_action( 'wp_ajax_faciro_settings_process_pages_without_external_links', array( $this, 'process_pages_without_external_links' ) );
     }
     
     public function prepare_broken_links() {
@@ -1148,6 +1152,354 @@ class FaciroBrokenLinks {
         $this->clear_broken_links_cache_internal();
         
         wp_send_json_success( array( 'message' => 'Cache cleared successfully' ) );
+    }
+    
+    /**
+     * Prepare scan for pages without internal links
+     */
+    public function prepare_pages_without_internal_links() {
+        try {
+            $nonce = isset( $_POST['_ajax_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_ajax_nonce'] ) ) : '';
+            if ( ! wp_verify_nonce( $nonce, 'faciro_settings_prepare_pages_without_internal_links' ) ) {
+                wp_send_json_error( array( 'message' => 'Security check failed' ) );
+                return;
+            }
+            
+            if ( ! current_user_can( 'manage_options' ) ) {
+                wp_send_json_error( array( 'message' => 'Insufficient permissions' ) );
+                return;
+            }
+            
+            // Get only published posts and pages (including custom post types)
+            $posts = get_posts( array(
+                'post_type' => get_post_types( array( 'public' => true ) ),
+                'post_status' => array( 'publish' ),
+                'numberposts' => -1,
+                'fields' => 'ids'
+            ) );
+            
+            // If no posts found with public types, try with all post types
+            if ( empty( $posts ) ) {
+                $posts = get_posts( array(
+                    'post_type' => get_post_types(),
+                    'post_status' => array( 'publish' ),
+                    'numberposts' => -1,
+                    'fields' => 'ids'
+                ) );
+            }
+            
+            // If still no posts, try a different approach with more specific parameters
+            if ( empty( $posts ) ) {
+                $posts = get_posts( array(
+                    'post_type' => array( 'post', 'page' ),
+                    'post_status' => array( 'publish' ),
+                    'numberposts' => -1,
+                    'fields' => 'ids',
+                    'no_found_rows' => true,
+                    'update_post_meta_cache' => false,
+                    'update_post_term_cache' => false
+                ) );
+            }
+            
+            // Store in transient for processing
+            set_transient( 'faciro_pages_without_internal_links_posts', $posts, HOUR_IN_SECONDS );
+            
+            wp_send_json_success( array(
+                'total' => count( $posts ),
+                'batch' => 10, // Process 10 posts at a time
+                // translators: %d is the number of published posts and pages found for scanning
+                'message' => sprintf( __( 'Found %d published posts and pages to scan for internal links', 'facilitated-routines' ), count( $posts ) )
+            ) );
+            
+        } catch ( Exception $e ) {
+            wp_send_json_error( array( 'message' => 'Error preparing scan: ' . $e->getMessage() ) );
+        }
+    }
+    
+    /**
+     * Process scan for pages without internal links
+     */
+    public function process_pages_without_internal_links() {
+        $nonce = isset( $_POST['_ajax_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_ajax_nonce'] ) ) : '';
+        if ( ! wp_verify_nonce( $nonce, 'faciro_settings_process_pages_without_internal_links' ) ) {
+            wp_die( 'Security check failed' );
+        }
+        
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( 'Insufficient permissions' );
+        }
+        
+        $page = isset( $_POST['page'] ) ? intval( sanitize_text_field( wp_unslash( $_POST['page'] ) ) ) : 1;
+        $batch = isset( $_POST['batch'] ) ? intval( sanitize_text_field( wp_unslash( $_POST['batch'] ) ) ) : 10;
+        
+        $posts = get_transient( 'faciro_pages_without_internal_links_posts' );
+        if ( ! $posts ) {
+            wp_send_json_error( array( 'message' => 'No posts to process' ) );
+        }
+        
+        $offset = ( $page - 1 ) * $batch;
+        $posts_batch = array_slice( $posts, $offset, $batch );
+        
+        $processed = 0;
+        $found = 0;
+        $items = array();
+        
+        foreach ( $posts_batch as $post_id ) {
+            $processed++;
+            
+            // Check if post has internal links
+            if ( ! $this->has_internal_links( $post_id ) ) {
+                $found++;
+                $items[] = $this->format_page_without_internal_links_item( $post_id );
+            }
+        }
+        
+        $total_posts = count( $posts );
+        $done = ( $offset + $batch ) >= $total_posts;
+        
+        if ( $done ) {
+            delete_transient( 'faciro_pages_without_internal_links_posts' );
+        }
+        
+        wp_send_json_success( array(
+            'processed' => $processed,
+            'found' => $found,
+            'items' => $items,
+            'done' => $done
+        ) );
+    }
+    
+    /**
+     * Check if a post has internal links
+     */
+    private function has_internal_links( $post_id ) {
+        $post = get_post( $post_id );
+        if ( ! $post ) {
+            return false;
+        }
+        
+        $content = $post->post_content;
+        
+        // Find all links in content
+        preg_match_all( '/<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)<\/a>/i', $content, $matches, PREG_SET_ORDER );
+        
+        foreach ( $matches as $match ) {
+            $url = $match[1];
+            
+            // Skip external links, mailto, tel, etc.
+            if ( $this->is_internal_link( $url ) && ! $this->is_special_link( $url ) ) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+    
+    /**
+     * Format item for pages without internal links
+     */
+    private function format_page_without_internal_links_item( $post_id ) {
+        $post = get_post( $post_id );
+        $post_title = $post ? $post->post_title : 'Unknown Post';
+        $post_url = get_edit_post_link( $post_id );
+        $post_view_url = get_permalink( $post_id );
+        
+        return sprintf(
+            '<div style="display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 12px; background: #f8f9fa; border-radius: 6px; border: 1px solid #e1e5e9;">
+                <div style="flex: 1;">
+                    <strong>%s</strong><br>
+                    <small style="color: #6c757d;">Post ID: %d | Status: %s</small><br>
+                    <a href="%s" target="_blank" style="color: #0073aa; text-decoration: none;">%s</a>
+                </div>
+                <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                    <a href="%s" target="_blank" class="button button-small">%s</a>
+                    <a href="%s" target="_blank" class="button button-small button-secondary">%s</a>
+                </div>
+            </div>',
+            esc_html( $post_title ),
+            $post_id,
+            esc_html( $post->post_status ),
+            esc_url( $post_url ),
+            esc_html__( 'Edit Post', 'facilitated-routines' ),
+            esc_url( $post_url ),
+            esc_html__( 'Edit', 'facilitated-routines' ),
+            esc_url( $post_view_url ),
+            esc_html__( 'View', 'facilitated-routines' )
+        );
+    }
+    
+    /**
+     * Prepare scan for pages without external links
+     */
+    public function prepare_pages_without_external_links() {
+        try {
+            $nonce = isset( $_POST['_ajax_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_ajax_nonce'] ) ) : '';
+            if ( ! wp_verify_nonce( $nonce, 'faciro_settings_prepare_pages_without_external_links' ) ) {
+                wp_send_json_error( array( 'message' => 'Security check failed' ) );
+                return;
+            }
+            
+            if ( ! current_user_can( 'manage_options' ) ) {
+                wp_send_json_error( array( 'message' => 'Insufficient permissions' ) );
+                return;
+            }
+            
+            // Get only published posts and pages (including custom post types)
+            $posts = get_posts( array(
+                'post_type' => get_post_types( array( 'public' => true ) ),
+                'post_status' => array( 'publish' ),
+                'numberposts' => -1,
+                'fields' => 'ids'
+            ) );
+            
+            // If no posts found with public types, try with all post types
+            if ( empty( $posts ) ) {
+                $posts = get_posts( array(
+                    'post_type' => get_post_types(),
+                    'post_status' => array( 'publish' ),
+                    'numberposts' => -1,
+                    'fields' => 'ids'
+                ) );
+            }
+            
+            // If still no posts, try a different approach with more specific parameters
+            if ( empty( $posts ) ) {
+                $posts = get_posts( array(
+                    'post_type' => array( 'post', 'page' ),
+                    'post_status' => array( 'publish' ),
+                    'numberposts' => -1,
+                    'fields' => 'ids',
+                    'no_found_rows' => true,
+                    'update_post_meta_cache' => false,
+                    'update_post_term_cache' => false
+                ) );
+            }
+            
+            // Store in transient for processing
+            set_transient( 'faciro_pages_without_external_links_posts', $posts, HOUR_IN_SECONDS );
+            
+            wp_send_json_success( array(
+                'total' => count( $posts ),
+                'batch' => 10, // Process 10 posts at a time
+                // translators: %d is the number of published posts and pages found for scanning
+                'message' => sprintf( __( 'Found %d published posts and pages to scan for external links', 'facilitated-routines' ), count( $posts ) )
+            ) );
+            
+        } catch ( Exception $e ) {
+            wp_send_json_error( array( 'message' => 'Error preparing scan: ' . $e->getMessage() ) );
+        }
+    }
+    
+    /**
+     * Process scan for pages without external links
+     */
+    public function process_pages_without_external_links() {
+        $nonce = isset( $_POST['_ajax_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_ajax_nonce'] ) ) : '';
+        if ( ! wp_verify_nonce( $nonce, 'faciro_settings_process_pages_without_external_links' ) ) {
+            wp_die( 'Security check failed' );
+        }
+        
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( 'Insufficient permissions' );
+        }
+        
+        $page = isset( $_POST['page'] ) ? intval( sanitize_text_field( wp_unslash( $_POST['page'] ) ) ) : 1;
+        $batch = isset( $_POST['batch'] ) ? intval( sanitize_text_field( wp_unslash( $_POST['batch'] ) ) ) : 10;
+        
+        $posts = get_transient( 'faciro_pages_without_external_links_posts' );
+        if ( ! $posts ) {
+            wp_send_json_error( array( 'message' => 'No posts to process' ) );
+        }
+        
+        $offset = ( $page - 1 ) * $batch;
+        $posts_batch = array_slice( $posts, $offset, $batch );
+        
+        $processed = 0;
+        $found = 0;
+        $items = array();
+        
+        foreach ( $posts_batch as $post_id ) {
+            $processed++;
+            
+            // Check if post has external links
+            if ( ! $this->has_external_links( $post_id ) ) {
+                $found++;
+                $items[] = $this->format_page_without_external_links_item( $post_id );
+            }
+        }
+        
+        $total_posts = count( $posts );
+        $done = ( $offset + $batch ) >= $total_posts;
+        
+        if ( $done ) {
+            delete_transient( 'faciro_pages_without_external_links_posts' );
+        }
+        
+        wp_send_json_success( array(
+            'processed' => $processed,
+            'found' => $found,
+            'items' => $items,
+            'done' => $done
+        ) );
+    }
+    
+    /**
+     * Check if a post has external links
+     */
+    private function has_external_links( $post_id ) {
+        $post = get_post( $post_id );
+        if ( ! $post ) {
+            return false;
+        }
+        
+        $content = $post->post_content;
+        
+        // Find all links in content
+        preg_match_all( '/<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)<\/a>/i', $content, $matches, PREG_SET_ORDER );
+        
+        foreach ( $matches as $match ) {
+            $url = $match[1];
+            
+            // Skip internal links, mailto, tel, etc.
+            if ( ! $this->is_internal_link( $url ) && ! $this->is_special_link( $url ) ) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+    
+    /**
+     * Format item for pages without external links
+     */
+    private function format_page_without_external_links_item( $post_id ) {
+        $post = get_post( $post_id );
+        $post_title = $post ? $post->post_title : 'Unknown Post';
+        $post_url = get_edit_post_link( $post_id );
+        $post_view_url = get_permalink( $post_id );
+        
+        return sprintf(
+            '<div style="display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 12px; background: #f8f9fa; border-radius: 6px; border: 1px solid #e1e5e9;">
+                <div style="flex: 1;">
+                    <strong>%s</strong><br>
+                    <small style="color: #6c757d;">Post ID: %d | Status: %s</small><br>
+                    <a href="%s" target="_blank" style="color: #0073aa; text-decoration: none;">%s</a>
+                </div>
+                <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                    <a href="%s" target="_blank" class="button button-small">%s</a>
+                    <a href="%s" target="_blank" class="button button-small button-secondary">%s</a>
+                </div>
+            </div>',
+            esc_html( $post_title ),
+            $post_id,
+            esc_html( $post->post_status ),
+            esc_url( $post_url ),
+            esc_html__( 'Edit Post', 'facilitated-routines' ),
+            esc_url( $post_url ),
+            esc_html__( 'Edit', 'facilitated-routines' ),
+            esc_url( $post_view_url ),
+            esc_html__( 'View', 'facilitated-routines' )
+        );
     }
 }
 

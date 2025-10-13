@@ -129,6 +129,10 @@ jQuery(function($){
     $('#fr-broken-links-run').on('click', function(e){ e.preventDefault(); r6.start($(this), $('#fr-broken-links-progress'), $('#fr-broken-links-bar'), $('#fr-broken-links-stats'), $('#fr-broken-links-list')); });
     const r7 = new runner({ prepare:'faciro_settings_prepare_remove_all_broken_links', process:'faciro_settings_process_remove_all_broken_links', noncePrepare:FACIROI18N.noncePrepareRemoveAllBrokenLinks, nonceProcess:FACIROI18N.nonceProcessRemoveAllBrokenLinks });
     $('#fr-broken-links-remove-all-btn').on('click', function(e){ e.preventDefault(); r7.start($(this), $('#fr-broken-links-remove-all-progress'), $('#fr-broken-links-remove-all-bar'), $('#fr-broken-links-remove-all-stats')); });
+    const r8 = new runner({ prepare:'faciro_settings_prepare_pages_without_internal_links', process:'faciro_settings_process_pages_without_internal_links', noncePrepare:FACIROI18N.noncePreparePagesWithoutInternalLinks, nonceProcess:FACIROI18N.nonceProcessPagesWithoutInternalLinks });
+    $('#fr-pages-without-internal-links-run').on('click', function(e){ e.preventDefault(); r8.start($(this), $('#fr-pages-without-internal-links-progress'), $('#fr-pages-without-internal-links-bar'), $('#fr-pages-without-internal-links-stats'), $('#fr-pages-without-internal-links-list')); });
+    const r9 = new runner({ prepare:'faciro_settings_prepare_pages_without_external_links', process:'faciro_settings_process_pages_without_external_links', noncePrepare:FACIROI18N.noncePreparePagesWithoutExternalLinks, nonceProcess:FACIROI18N.nonceProcessPagesWithoutExternalLinks });
+    $('#fr-pages-without-external-links-run').on('click', function(e){ e.preventDefault(); r9.start($(this), $('#fr-pages-without-external-links-progress'), $('#fr-pages-without-external-links-bar'), $('#fr-pages-without-external-links-stats'), $('#fr-pages-without-external-links-list')); });
     $('#fr-broken-list').on('click','.fr-fix-post', function(e){
         e.preventDefault();
         const $btn = $(this), postId = $btn.data('post');

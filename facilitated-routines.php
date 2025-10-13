@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Facilitated Routines
  * Description: Automate technical SEO, image optimization and webp creation, security, unused media cleanup, sitemaps, find broken links, and more.
- * Version:     2.6.39
+ * Version:     2.6.40
  * Author:      Lucas Ferraz SEO
  * Author URI:  https://lucasferrazseo.com
  * Requires at least: 6.8
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 define( 'FACIRO_MIN_WP',  '6.8' );
 define( 'FACIRO_MIN_PHP', '8.0' );
-define( 'FACIRO_VERSION', '2.6.39' );
+define( 'FACIRO_VERSION', '2.6.40' );
 define( 'FACIRO_FILE', __FILE__ );
 define( 'FACIRO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FACIRO_URL', plugin_dir_url( __FILE__ ) );
@@ -380,7 +380,7 @@ add_action( 'plugins_loaded', function(){
 }, 12 );
 
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function( $links ){
-    $url = admin_url( 'options-general.php?page=facilitated-routines' );
+    $url = admin_url( 'admin.php?page=facilitated-routines' );
     array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'facilitated-routines' ) . '</a>' );
     return $links;
 } );

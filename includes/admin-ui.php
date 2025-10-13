@@ -2,10 +2,12 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 add_action( 'admin_menu', function(){
-    // Menu principal - redireciona para a página principal
+    
+    // 1. Menu principal (Top-Level Menu)
+    // O menu principal é criado com o 'menu_title' vazio ('') para não ser listado novamente como submenu.
     add_menu_page(
-        'Facilitated Routines',
-        'Facilitated Routines',
+        'Facilitated Routines', // page_title (Título que aparece na aba do navegador)
+        'Facilitated Routines', // menu_title (Título que aparece no menu lateral)
         'manage_options',
         'facilitated-routines',
         'faciro_render_main_page',
@@ -13,23 +15,37 @@ add_action( 'admin_menu', function(){
         30
     );
     
+    // 2. Primeiro Submenu - PÁGINA PRINCIPAL DUPLICADA (Para que o clique no menu principal leve à página)
+    // Este submenu tem o mesmo slug e função de callback do menu principal.
+    // É ESSENCIAL para evitar que o título 'Facilitated Routines' apareça na lista de submenus.
+    add_submenu_page(
+        'facilitated-routines', // parent_slug
+        'Facilitated Routines', // page_title (Pode ser o nome completo para o title da página)
+        '', // menu_title (Título vazio para que ele não apareça como um item extra na lista de submenus)
+        'manage_options',
+        'facilitated-routines', // menu_slug (O mesmo do menu principal)
+        'faciro_render_main_page' // function (A mesma do menu principal)
+    );
+    
+    // 3. Submenus restantes - Apenas com o nome do submenu.
+    
     // Submenu - IA Track
     add_submenu_page(
         'facilitated-routines',
         'IA Track',
-        'IA Track',
+        'IA Track', // Apenas o nome do submenu
         'manage_options',
         'facilitated-routines-ia-track',
         'faciro_render_ia_track_page'
     );
     
-    // Submenu - Find Broken Links
+    // Submenu - Links
     add_submenu_page(
         'facilitated-routines',
-        'Find Broken Links',
-        'Find Broken Links',
+        'Links',
+        'Links', // Apenas o nome do submenu
         'manage_options',
-        'facilitated-routines-broken-links',
+        'facilitated-routines-links',
         'faciro_render_broken_links_page'
     );
     
@@ -37,7 +53,7 @@ add_action( 'admin_menu', function(){
     add_submenu_page(
         'facilitated-routines',
         '404 Monitor',
-        '404 Monitor',
+        '404 Monitor', // Apenas o nome do submenu
         'manage_options',
         'facilitated-routines-404-monitor',
         'faciro_render_404_monitor_page'
@@ -47,7 +63,7 @@ add_action( 'admin_menu', function(){
     add_submenu_page(
         'facilitated-routines',
         'Media Tools',
-        'Media Tools',
+        'Media Tools', // Apenas o nome do submenu
         'manage_options',
         'facilitated-routines-media-tools',
         'faciro_render_media_tools_page'
@@ -57,7 +73,7 @@ add_action( 'admin_menu', function(){
     add_submenu_page(
         'facilitated-routines',
         'Settings',
-        'Settings',
+        'Settings', // Apenas o nome do submenu
         'manage_options',
         'facilitated-routines-settings',
         'faciro_render_settings_page'
@@ -113,7 +129,7 @@ add_action( 'admin_enqueue_scripts', function( $hook ){
     if ( ! in_array( $hook, array(
         'toplevel_page_facilitated-routines',
         'facilitated-routines_page_facilitated-routines-ia-track',
-        'facilitated-routines_page_facilitated-routines-broken-links',
+        'facilitated-routines_page_facilitated-routines-links',
         'facilitated-routines_page_facilitated-routines-404-monitor',
         'facilitated-routines_page_facilitated-routines-media-tools',
         'facilitated-routines_page_facilitated-routines-settings'
@@ -966,6 +982,10 @@ add_action( 'admin_enqueue_scripts', function( $hook ){
         'nonceRemoveBrokenLink' => wp_create_nonce( 'faciro_settings_remove_broken_link' ),
         'noncePrepareRemoveAllBrokenLinks' => wp_create_nonce( 'faciro_settings_prepare_remove_all_broken_links' ),
         'nonceProcessRemoveAllBrokenLinks' => wp_create_nonce( 'faciro_settings_process_remove_all_broken_links' ),
+        'noncePreparePagesWithoutInternalLinks' => wp_create_nonce( 'faciro_settings_prepare_pages_without_internal_links' ),
+        'nonceProcessPagesWithoutInternalLinks' => wp_create_nonce( 'faciro_settings_process_pages_without_internal_links' ),
+        'noncePreparePagesWithoutExternalLinks' => wp_create_nonce( 'faciro_settings_prepare_pages_without_external_links' ),
+        'nonceProcessPagesWithoutExternalLinks' => wp_create_nonce( 'faciro_settings_process_pages_without_external_links' ),
         'nonce' => wp_create_nonce( 'faciro_404_monitor' ),
         'nonce404Settings' => wp_create_nonce( 'faciro_404_settings' ),
         'nonceIATrackSettings' => wp_create_nonce( 'faciro_ia_track_settings' ),
@@ -997,10 +1017,10 @@ function faciro_render_main_page(){
                     </div>
                     
                     <div class="fr-card">
-                        <h3><?php echo esc_html__( 'Find Broken Links', 'facilitated-routines' ); ?></h3>
-                        <p><?php echo esc_html__( 'Find and remove broken links from your website content.', 'facilitated-routines' ); ?></p>
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=facilitated-routines-broken-links' ) ); ?>" class="button button-primary">
-                            <?php echo esc_html__( 'Open Find Broken Links', 'facilitated-routines' ); ?>
+                        <h3><?php echo esc_html__( 'Links', 'facilitated-routines' ); ?></h3>
+                        <p><?php echo esc_html__( 'Find and remove broken links from your website content, and find pages without internal/external links.', 'facilitated-routines' ); ?></p>
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=facilitated-routines-links' ) ); ?>" class="button button-primary">
+                            <?php echo esc_html__( 'Open Links', 'facilitated-routines' ); ?>
                         </a>
                     </div>
                     
@@ -1038,9 +1058,9 @@ function faciro_render_broken_links_page(){
     if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
     <div class="wrap">
         <h1>
-            <?php echo esc_html__( 'Find Broken Links', 'facilitated-routines' ); ?>
+            <?php echo esc_html__( 'Links', 'facilitated-routines' ); ?>
             <span style="display: block; font-size: 16px; font-weight: 400; margin-top: 8px; opacity: 0.9;">
-                <?php echo esc_html__( 'Find and remove broken links from your website content', 'facilitated-routines' ); ?>
+                <?php echo esc_html__( 'Find and remove broken links, and find pages without internal links', 'facilitated-routines' ); ?>
             </span>
         </h1>
         
@@ -1068,6 +1088,38 @@ function faciro_render_broken_links_page(){
                             <div id="fr-broken-links-remove-all-progress"><div id="fr-broken-links-remove-all-bar"></div></div>
                             <div id="fr-broken-links-remove-all-stats"></div>
                         </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="fr-card">
+                <div class="fr-section-header">
+                    <h2><?php echo esc_html__( 'Find pages without internal links', 'facilitated-routines' ); ?></h2>
+                </div>
+                <div class="fr-section-content">
+                    <p><?php echo esc_html__( 'Find published posts and pages that do not contain any internal links. This helps identify content that may need better internal linking for SEO.', 'facilitated-routines' ); ?></p>
+                    <div id="fr-pages-without-internal-links-actions">
+                        <button id="fr-pages-without-internal-links-run" class="button button-secondary"><?php echo esc_html__( 'Find pages without internal links', 'facilitated-routines' ); ?></button>
+                        <div id="fr-pages-without-internal-links-progress"><div id="fr-pages-without-internal-links-bar"></div></div>
+                        <div id="fr-pages-without-internal-links-stats"></div>
+                        <h3 style="margin-top:12px; display:none;"><?php echo esc_html__( 'Pages without internal links found', 'facilitated-routines' ); ?></h3>
+                        <ol id="fr-pages-without-internal-links-list"></ol>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="fr-card">
+                <div class="fr-section-header">
+                    <h2><?php echo esc_html__( 'Find pages without external links', 'facilitated-routines' ); ?></h2>
+                </div>
+                <div class="fr-section-content">
+                    <p><?php echo esc_html__( 'Find published posts and pages that do not contain any external links. This helps identify content that may need external references for better authority and credibility.', 'facilitated-routines' ); ?></p>
+                    <div id="fr-pages-without-external-links-actions">
+                        <button id="fr-pages-without-external-links-run" class="button button-secondary"><?php echo esc_html__( 'Find pages without external links', 'facilitated-routines' ); ?></button>
+                        <div id="fr-pages-without-external-links-progress"><div id="fr-pages-without-external-links-bar"></div></div>
+                        <div id="fr-pages-without-external-links-stats"></div>
+                        <h3 style="margin-top:12px; display:none;"><?php echo esc_html__( 'Pages without external links found', 'facilitated-routines' ); ?></h3>
+                        <ol id="fr-pages-without-external-links-list"></ol>
                     </div>
                 </div>
             </div>
