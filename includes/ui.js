@@ -103,7 +103,9 @@ jQuery(function($){
             });
         };
     }
-    $('.nav-tab').on('click', function(e){
+    // Tab switching is now handled in admin-ui.php for Settings page
+    // This code is kept for other pages that might use it
+    $('.nav-tab[data-fr-tab]').on('click', function(e){
         e.preventDefault();
         const $clickedTab = $(this);
         const tab = $clickedTab.data('fr-tab');
