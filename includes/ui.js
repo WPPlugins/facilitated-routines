@@ -86,6 +86,13 @@ jQuery(function($){
             $barWrap.show(); 
             $bar.css({width:'0%'}); 
             $stats.html('<span class="fr-preparing">⏳ Preparando operação...</span>');
+            // Limpar a lista de resultados ao iniciar nova checagem
+            if($list){ 
+                $list.empty(); 
+                $list.hide();
+                // Esconder o título da lista também
+                $list.prev('h3').hide();
+            }
             $.post(FACIROI18N.ajaxUrl, { action: cfg.prepare, _ajax_nonce: cfg.noncePrepare })
             .done(function(resp){
                 if(!resp || !resp.success){ 
