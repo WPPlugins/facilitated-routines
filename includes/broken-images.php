@@ -373,7 +373,15 @@ function faciro_url_is_broken( $url ){
 add_action( 'wp_ajax_faciro_settings_prepare_broken', function(){
     if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error(); }
     check_ajax_referer( 'faciro_settings_prepare_broken' );
-    $q = new WP_Query( array( 'post_type' => 'any', 'post_status' => array('publish','future','draft','pending','private'), 'fields' => 'ids', 'posts_per_page' => 1 ) );
+    // Incluir sempre post, page e product, além de todos os CPTs públicos
+    $post_types = array( 'post', 'page' );
+    if ( post_type_exists( 'product' ) ) {
+        $post_types[] = 'product';
+    }
+    $custom_types = get_post_types( array( 'public' => true, '_builtin' => false ), 'names' );
+    $post_types = array_merge( $post_types, array_values( $custom_types ) );
+    $post_types = array_unique( $post_types );
+    $q = new WP_Query( array( 'post_type' => array_values( $post_types ), 'post_status' => array('publish','future','draft','pending','private'), 'fields' => 'ids', 'posts_per_page' => 1 ) );
     wp_send_json_success( array( 'total'=>(int)$q->found_posts, 'batch'=>25 ) );
 } );
 
@@ -382,8 +390,16 @@ add_action( 'wp_ajax_faciro_settings_process_broken', function(){
     check_ajax_referer( 'faciro_settings_process_broken' );
     $page 	= max(1, absint($_POST['page'] ?? 1));
     $batch = max(1, min(100, absint($_POST['batch'] ?? 25)));
+    // Incluir sempre post, page e product, além de todos os CPTs públicos
+    $post_types = array( 'post', 'page' );
+    if ( post_type_exists( 'product' ) ) {
+        $post_types[] = 'product';
+    }
+    $custom_types = get_post_types( array( 'public' => true, '_builtin' => false ), 'names' );
+    $post_types = array_merge( $post_types, array_values( $custom_types ) );
+    $post_types = array_unique( $post_types );
     $q = new WP_Query( array(
-        'post_type' => 'any','post_status' => array('publish','future','draft','pending','private'),
+        'post_type' => array_values( $post_types ),'post_status' => array('publish','future','draft','pending','private'),
         'orderby' => 'ID','order'=>'ASC','posts_per_page' => $batch,'paged'=>$page,'fields' => 'ids','no_found_rows'=>true
     ) );
     $processed=0; $found_total=0; $items = array();
@@ -466,7 +482,15 @@ add_action( 'wp_ajax_faciro_settings_fix_broken_post', function(){
 add_action( 'wp_ajax_faciro_settings_prepare_broken_fix_all', function(){
     if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error(); }
     check_ajax_referer( 'faciro_settings_prepare_broken_fix_all' );
-    $q = new WP_Query( array( 'post_type' => 'any', 'post_status' => array('publish','future','draft','pending','private'), 'fields' => 'ids', 'posts_per_page' => 1 ) );
+    // Incluir sempre post, page e product, além de todos os CPTs públicos
+    $post_types = array( 'post', 'page' );
+    if ( post_type_exists( 'product' ) ) {
+        $post_types[] = 'product';
+    }
+    $custom_types = get_post_types( array( 'public' => true, '_builtin' => false ), 'names' );
+    $post_types = array_merge( $post_types, array_values( $custom_types ) );
+    $post_types = array_unique( $post_types );
+    $q = new WP_Query( array( 'post_type' => array_values( $post_types ), 'post_status' => array('publish','future','draft','pending','private'), 'fields' => 'ids', 'posts_per_page' => 1 ) );
     wp_send_json_success( array( 'total'=>(int)$q->found_posts, 'batch'=>20 ) );
 } );
 
@@ -475,8 +499,16 @@ add_action( 'wp_ajax_faciro_settings_process_broken_fix_all', function(){
     check_ajax_referer( 'faciro_settings_process_broken_fix_all' );
     $page 	= max(1, absint($_POST['page'] ?? 1));
     $batch = max(1, min(100, absint($_POST['batch'] ?? 20)));
+    // Incluir sempre post, page e product, além de todos os CPTs públicos
+    $post_types = array( 'post', 'page' );
+    if ( post_type_exists( 'product' ) ) {
+        $post_types[] = 'product';
+    }
+    $custom_types = get_post_types( array( 'public' => true, '_builtin' => false ), 'names' );
+    $post_types = array_merge( $post_types, array_values( $custom_types ) );
+    $post_types = array_unique( $post_types );
     $q = new WP_Query( array(
-        'post_type' => 'any','post_status' => array('publish','future','draft','pending','private'),
+        'post_type' => array_values( $post_types ),'post_status' => array('publish','future','draft','pending','private'),
         'orderby' => 'ID','order'=>'ASC','posts_per_page' => $batch,'paged'=>$page,'fields' => 'ids','no_found_rows'=>true
     ) );
     $processed=0;

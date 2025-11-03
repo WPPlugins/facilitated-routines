@@ -15,13 +15,20 @@ add_action( 'wp_ajax_faciro_settings_prepare_bulk', function(){
     // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- Necessário para evitar warnings em alguns servidores
     @set_time_limit( 300 );
     
-    /* phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Contagem de posts com destaque via WP_Query, mitigada por fields=ids. */
+    // Incluir sempre post, page e product, além de todos os CPTs públicos
+    $post_types = array( 'post', 'page' );
+    if ( post_type_exists( 'product' ) ) {
+        $post_types[] = 'product';
+    }
+    $custom_types = get_post_types( array( 'public' => true, '_builtin' => false ), 'names' );
+    $post_types = array_merge( $post_types, array_values( $custom_types ) );
+    $post_types = array_unique( $post_types );
+    
+    // CORREÇÃO: Removido o meta_query para incluir TODOS os posts dos tipos selecionados.
     $q = new WP_Query( array(
-        'post_type'      => 'post',
+        'post_type'      => array_values( $post_types ),
         'post_status'    => array('publish','future','draft','pending','private'),
-        /* phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Contagem por posts com destaque via meta é necessária. */
-        /* phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Contagem depende de meta EXISTS, consulta limitada. */
-        'meta_query'     => array( array( 'key' => '_thumbnail_id', 'compare' => 'EXISTS' ) ),
+        // 'meta_query'   => array( array( 'key' => '_thumbnail_id', 'compare' => 'EXISTS' ) ), // Linha removida
         'fields'         => 'ids',
         'posts_per_page' => 1,
     ) );
@@ -83,11 +90,20 @@ add_action( 'wp_ajax_faciro_settings_process_bulk', function(){
     $page  = max( 1, absint( $_POST['page'] ?? 1 ) );
     $batch = max( 1, min( 100, absint( $_POST['batch'] ?? 25 ) ) );
     
+    // Incluir sempre post, page e product, além de todos os CPTs públicos
+    $post_types = array( 'post', 'page' );
+    if ( post_type_exists( 'product' ) ) {
+        $post_types[] = 'product';
+    }
+    $custom_types = get_post_types( array( 'public' => true, '_builtin' => false ), 'names' );
+    $post_types = array_merge( $post_types, array_values( $custom_types ) );
+    $post_types = array_unique( $post_types );
+    
+    // CORREÇÃO: Removido o meta_query para incluir TODOS os posts dos tipos selecionados.
     $q = new WP_Query( array(
-        'post_type' => 'post',
+        'post_type' => array_values( $post_types ),
         'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private' ),
-        /* phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Precisamos filtrar posts com imagem destacada para renomear */
-        'meta_query' => array( array( 'key' => '_thumbnail_id', 'compare' => 'EXISTS' ) ),
+        // 'meta_query' => array( array( 'key' => '_thumbnail_id', 'compare' => 'EXISTS' ) ), // Linha removida
         'orderby' => 'ID',
         'order' => 'ASC',
         'posts_per_page' => $batch,
@@ -106,6 +122,9 @@ add_action( 'wp_ajax_faciro_settings_process_bulk', function(){
     foreach ( $q->posts as $post_id ) {
         $processed++;
         $thumb_id = get_post_thumbnail_id( $post_id );
+        
+        // Esta checagem continua garantindo que apenas posts COM imagem destacada 
+        // sejam processados pela função de renomeação. Os demais são ignorados.
         if ( ! $thumb_id ) { 
             $skipped++; 
             continue; 

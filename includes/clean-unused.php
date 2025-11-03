@@ -34,8 +34,9 @@ function faciro_attachment_used_in_content( $attachment_id ){
     };
 
     add_filter( 'posts_where', $filter );
+    $post_types = get_post_types( array( 'public' => true ), 'names' );
     $q = new WP_Query( array(
-        'post_type'              => array( 'post', 'page' ),
+        'post_type'              => array_values( $post_types ),
         'post_status'            => array( 'publish','future','draft','pending','private' ),
         'fields'                 => 'ids',
         'posts_per_page'         => 1,

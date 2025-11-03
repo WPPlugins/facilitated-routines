@@ -10,8 +10,17 @@ add_action( 'wp_ajax_faciro_settings_prepare_find', function(){
     if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error(); }
     check_ajax_referer( 'faciro_settings_prepare_find' );
 
+    // Incluir sempre post, page e product, além de todos os CPTs públicos
+    $post_types = array( 'post', 'page' );
+    if ( post_type_exists( 'product' ) ) {
+        $post_types[] = 'product';
+    }
+    $custom_types = get_post_types( array( 'public' => true, '_builtin' => false ), 'names' );
+    $post_types = array_merge( $post_types, array_values( $custom_types ) );
+    $post_types = array_unique( $post_types );
+    
     $q = new WP_Query( array(
-        'post_type'      => 'post',
+        'post_type'      => array_values( $post_types ),
         'post_status'    => array( 'publish','future','draft','pending','private' ),
         'fields'         => 'ids',
         'posts_per_page' => 1,
@@ -36,8 +45,17 @@ add_action( 'wp_ajax_faciro_settings_process_find', function(){
     $page  = max( 1, absint( $_POST['page'] ?? 1 ) );
     $batch = max( 1, min( 300, absint( $_POST['batch'] ?? 100 ) ) );
 
+    // Incluir sempre post, page e product, além de todos os CPTs públicos
+    $post_types = array( 'post', 'page' );
+    if ( post_type_exists( 'product' ) ) {
+        $post_types[] = 'product';
+    }
+    $custom_types = get_post_types( array( 'public' => true, '_builtin' => false ), 'names' );
+    $post_types = array_merge( $post_types, array_values( $custom_types ) );
+    $post_types = array_unique( $post_types );
+    
     $q = new WP_Query( array(
-        'post_type'              => 'post',
+        'post_type'              => array_values( $post_types ),
         'post_status'            => array( 'publish','future','draft','pending','private' ),
         'orderby'                => 'ID',
         'order'                  => 'ASC',
