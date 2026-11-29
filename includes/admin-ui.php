@@ -21,6 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * - X-Cache-Control: no-cache (para proxies)
  */
 function faciro_add_no_cache_headers() {
+    if ( headers_sent() ) { return; }
+    
     // Prevenir cache do navegador
     header( 'Cache-Control: no-cache, no-store, must-revalidate, max-age=0' );
     header( 'Pragma: no-cache' );
@@ -136,30 +138,33 @@ add_action( 'admin_menu', function(){
 
 add_action( 'admin_init', function(){
     $sanitize = function( $v ){ return isset( $v ) ? (int) (bool) $v : 0; };
-    register_setting( 'faciro_settings', 'faciro_rename_on_upload',   array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings', 'faciro_create_thumbs',      array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings', 'faciro_enable_optimize',    array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings', 'faciro_enable_webp',        array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings', 'faciro_rename_on_upload',   array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings', 'faciro_create_thumbs',      array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings', 'faciro_enable_optimize',    array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings', 'faciro_enable_webp',        array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings', 'faciro_fill_image_title', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings', 'faciro_fill_image_description', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings', 'faciro_fill_image_caption', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
     register_setting( 'faciro_settings', 'faciro_remove_metadata',    array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
 
-    register_setting( 'faciro_settings_wp', 'faciro_hide_wp_version', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_disable_heartbeat', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_disable_dashicons_front', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_remove_shortlink', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_disable_embed', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_disable_xmlrpc', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_remove_rsd', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_remove_fse_global_styles', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_remove_emojis', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_hide_wp_version', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_disable_heartbeat', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_disable_dashicons_front', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_remove_shortlink', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_disable_embed', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_disable_xmlrpc', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_remove_rsd', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_remove_fse_global_styles', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_remove_emojis', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
 
-    register_setting( 'faciro_settings_wp', 'faciro_remove_header_info', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_strip_version_assets', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_hide_login_errors', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_disable_feeds', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_hide_admin_bar', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_prevent_multisite_signup', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_remove_x_pingback', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
-    register_setting( 'faciro_settings_wp', 'faciro_disable_rankmath_sitemap_cache', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_remove_header_info', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_strip_version_assets', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_hide_login_errors', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_disable_feeds', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_hide_admin_bar', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_prevent_multisite_signup', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_remove_x_pingback', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_wp', 'faciro_disable_rankmath_sitemap_cache', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
 
     register_setting( 'faciro_settings_sec', 'faciro_sec_uploads_htaccess', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
     register_setting( 'faciro_settings_sec', 'faciro_sec_wpcontent_htaccess', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
@@ -173,7 +178,7 @@ add_action( 'admin_init', function(){
     register_setting( 'faciro_settings_seo', 'faciro_seo_external_new_tabs', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
     
     // Configurações do 404 Monitor
-    register_setting( 'faciro_settings_404', 'faciro_404_monitor_enabled', array( 'type'=>'boolean','default'=>1,'sanitize_callback'=>$sanitize ) );
+    register_setting( 'faciro_settings_404', 'faciro_404_monitor_enabled', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
     
     // Configurações do IA Track
     register_setting( 'faciro_settings_ia_track', 'faciro_ia_track_enabled', array( 'type'=>'boolean','default'=>0,'sanitize_callback'=>$sanitize ) );
@@ -1058,15 +1063,11 @@ add_action( 'admin_enqueue_scripts', function( $hook ){
         'noncePrepareBroken' => wp_create_nonce( 'faciro_settings_prepare_broken' ),
         'nonceProcessBroken' => wp_create_nonce( 'faciro_settings_process_broken' ),
         'nonceFixBroken'     => wp_create_nonce( 'faciro_settings_fix_broken_post' ),
-        'noncePrepareBfixAll'=> wp_create_nonce( 'faciro_settings_prepare_broken_fix_all' ),
-        'nonceProcessBfixAll'=> wp_create_nonce( 'faciro_settings_process_broken_fix_all' ),
         'nonceGenerateSitemaps' => wp_create_nonce( 'faciro_generate_sitemaps' ),
         'nonceDebugSitemaps' => wp_create_nonce( 'faciro_debug_sitemaps' ),
         'noncePrepareBrokenLinks' => wp_create_nonce( 'faciro_settings_prepare_broken_links' ),
         'nonceProcessBrokenLinks' => wp_create_nonce( 'faciro_settings_process_broken_links' ),
         'nonceRemoveBrokenLink' => wp_create_nonce( 'faciro_settings_remove_broken_link' ),
-        'noncePrepareRemoveAllBrokenLinks' => wp_create_nonce( 'faciro_settings_prepare_remove_all_broken_links' ),
-        'nonceProcessRemoveAllBrokenLinks' => wp_create_nonce( 'faciro_settings_process_remove_all_broken_links' ),
         'noncePreparePagesWithoutInternalLinks' => wp_create_nonce( 'faciro_settings_prepare_pages_without_internal_links' ),
         'nonceProcessPagesWithoutInternalLinks' => wp_create_nonce( 'faciro_settings_process_pages_without_internal_links' ),
         'noncePreparePagesWithoutExternalLinks' => wp_create_nonce( 'faciro_settings_prepare_pages_without_external_links' ),
@@ -1176,11 +1177,7 @@ function faciro_render_broken_links_page(){
                         <div id="fr-broken-links-stats"></div>
                         <h3 style="margin-top:12px; display:none;"><?php echo esc_html__( 'Broken links found', 'facilitated-routines' ); ?></h3>
                         <ol id="fr-broken-links-list"></ol>
-                        <div id="fr-broken-links-remove-all" style="margin-top:12px; display:none;">
-                            <button id="fr-broken-links-remove-all-btn" class="button button-primary"><?php echo esc_html__( 'Remove all broken links', 'facilitated-routines' ); ?></button>
-                            <div id="fr-broken-links-remove-all-progress"><div id="fr-broken-links-remove-all-bar"></div></div>
-                            <div id="fr-broken-links-remove-all-stats"></div>
-                        </div>
+                        <p class="notice notice-warning inline" style="padding:8px 12px;"><?php echo esc_html__( 'Bulk link removal was disabled in this version. Remove links one by one after checking each result.', 'facilitated-routines' ); ?></p>
                     </div>
                 </div>
             </div>
@@ -1258,15 +1255,17 @@ function faciro_render_media_tools_page(){
             
             <div class="fr-card">
                 <div class="fr-section-header">
-                    <h2><?php echo esc_html__( 'Clean unused media', 'facilitated-routines' ); ?></h2>
+                    <h2><?php echo esc_html__( 'Find unused media', 'facilitated-routines' ); ?></h2>
                     <button type="button" class="fr-minimize-btn" data-section="clean-unused">+</button>
                 </div>
                 <div class="fr-section-content minimized" id="clean-unused-content">
-                    <p><?php echo esc_html__( 'Removes image attachments not used in post and page content and not set as featured.', 'facilitated-routines' ); ?></p>
+                    <p><?php echo esc_html__( 'Lists images with no reference found in content, custom fields, widgets or settings. Nothing is deleted. Check each image before removing it in the media library.', 'facilitated-routines' ); ?></p>
             <div id="fr-clean-actions">
-                    <button id="fr-clean-run" class="button button-secondary"><?php echo esc_html__( 'Clean media', 'facilitated-routines' ); ?></button>
+                    <button id="fr-clean-run" class="button button-secondary"><?php echo esc_html__( 'List unused media', 'facilitated-routines' ); ?></button>
                 <div id="fr-clean-progress"><div id="fr-clean-bar"></div></div>
                 <div id="fr-clean-stats"></div>
+                <h3 style="margin-top:12px; display:none;"><?php echo esc_html__( 'Results', 'facilitated-routines' ); ?></h3>
+                <ol id="fr-clean-list"></ol>
                 </div>
                 </div>
             </div>
@@ -1301,11 +1300,7 @@ function faciro_render_media_tools_page(){
                 <div id="fr-broken-stats"></div>
                 <h3 style="margin-top:12px; display:none;"><?php echo esc_html__( 'Results', 'facilitated-routines' ); ?></h3>
                 <ol id="fr-broken-list"></ol>
-                <div id="fr-bfix-actions" style="margin-top:12px;">
-                    <button id="fr-bfix-run" class="button button-primary"><?php echo esc_html__( 'Remove all broken images', 'facilitated-routines' ); ?></button>
-                    <div id="fr-bfix-progress"><div id="fr-bfix-bar"></div></div>
-                    <div id="fr-bfix-stats"></div>
-                </div>
+                <p class="notice notice-warning inline" style="padding:8px 12px;"><?php echo esc_html__( 'Bulk image removal was disabled in this version. Fix posts one by one after checking each result.', 'facilitated-routines' ); ?></p>
             </div>
                 </div>
             </div>
@@ -1344,7 +1339,7 @@ function faciro_render_404_monitor_page(){
                     <div style="background: #f8f9fa; border: 1px solid #e1e5e9; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
                         <h3 style="margin: 0 0 15px 0; color: #2c3e50;"><?php echo esc_html__( 'Monitor Settings', 'facilitated-routines' ); ?></h3>
                         <label style="display: flex; align-items: center; gap: 10px; font-weight: 500;">
-                            <input type="checkbox" id="faciro-404-monitor-enabled" <?php checked( 1, get_option( 'faciro_404_monitor_enabled', 1 ) ); ?> />
+                            <input type="checkbox" id="faciro-404-monitor-enabled" <?php checked( 1, get_option( 'faciro_404_monitor_enabled', 0 ) ); ?> />
                             <?php echo esc_html__( 'Enable 404 monitoring', 'facilitated-routines' ); ?>
                         </label>
                         <p style="margin: 10px 0 15px 0; color: #6c757d; font-size: 14px;">

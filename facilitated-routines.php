@@ -1,21 +1,21 @@
 <?php
 /**
  * Plugin Name: Facilitated Routines
- * Description: Automate technical SEO, image optimization and webp creation, security, unused media cleanup, sitemaps, find broken links, and more.
- * Version:     2.6.47
+ * Description: Technical SEO routines, sitemaps, broken link and image checks, unused media report, 404 log and WordPress adjustments.
+ * Version:     2.6.48
  * Author:      Lucas Ferraz SEO
  * Author URI:  https://lucasferrazseo.com
  * Requires at least: 6.8
- * Requires PHP: 8.0
+ * Requires PHP: 7.4
  * Text Domain: facilitated-routines
  * Domain Path: /languages
- * License:     GPL-2.0+
+ * License:     GPL-2.0-or-later
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 define( 'FACIRO_MIN_WP',  '6.8' );
-define( 'FACIRO_MIN_PHP', '8.0' );
-define( 'FACIRO_VERSION', '2.6.47' );
+define( 'FACIRO_MIN_PHP', '7.4' );
+define( 'FACIRO_VERSION', '2.6.48' );
 define( 'FACIRO_FILE', __FILE__ );
 define( 'FACIRO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FACIRO_URL', plugin_dir_url( __FILE__ ) );
@@ -27,46 +27,6 @@ function faciro_requirements_met() {
     if ( isset( $wp_version ) && version_compare( $wp_version, FACIRO_MIN_WP, '<' ) ) { return false; }
     return true;
 }
-/**
- * Copia arquivos de tradução para a pasta wp-content/languages/plugins/
- */
-function faciro_copy_translation_files() {
-    $source_dir = FACIRO_DIR . 'languages/';
-    $target_dir = WP_CONTENT_DIR . '/languages/plugins/';
-    
-    // Criar diretório de destino se não existir
-    if ( ! file_exists( $target_dir ) ) {
-        wp_mkdir_p( $target_dir );
-    }
-    
-    // Verificar se o diretório de origem existe
-    if ( ! file_exists( $source_dir ) ) {
-        return false;
-    }
-    
-    // Obter lista de arquivos de tradução (.mo e .po)
-    $translation_files = array_merge(
-        glob( $source_dir . '*.mo' ),
-        glob( $source_dir . '*.po' )
-    );
-    
-    $copied_count = 0;
-    
-    foreach ( $translation_files as $file ) {
-        $filename = basename( $file );
-        $target_file = $target_dir . $filename;
-        
-        // Copiar arquivo se o arquivo de destino não existir ou for mais antigo
-        if ( ! file_exists( $target_file ) || filemtime( $file ) > filemtime( $target_file ) ) {
-            if ( copy( $file, $target_file ) ) {
-                $copied_count++;
-            }
-        }
-    }
-    
-    return $copied_count;
-}
-
 /**
  * Lê o conteúdo atual do arquivo robots.txt diretamente do servidor
  */
@@ -228,6 +188,7 @@ function faciro_activation_check() {
         );
     }
     $must = array(
+        'includes/install.php',
         'includes/i18n.php',
         'includes/admin-ui.php',
         'includes/jobs.php',
@@ -260,44 +221,19 @@ function faciro_activation_check() {
         );
     }
     
-    // Copiar arquivos de tradução
-    faciro_copy_translation_files();
-    
-    // Criar tabela 404 monitor
-    if ( class_exists( 'Faciro404Monitor' ) ) {
-        $monitor = new Faciro404Monitor();
-        $monitor->create_table();
-    }
-    
-    // Criar tabela IA Track
-    if ( class_exists( 'FaciroIATrack' ) ) {
-        $ia_track = new FaciroIATrack();
-        $ia_track->create_table();
-    }
+    // Cria opções e tabelas
+    require_once FACIRO_DIR . 'includes/install.php';
+    faciro_install();
     
     // Flush rewrite rules na ativação do plugin
     flush_rewrite_rules();
 }
 register_activation_hook( __FILE__, 'faciro_activation_check' );
 
-// Hook para atualização do plugin
-add_action( 'upgrader_process_complete', function( $upgrader_object, $options ) {
-    // Verificar se é uma atualização de plugin
-    if ( $options['action'] === 'update' && $options['type'] === 'plugin' ) {
-        if ( isset( $options['plugins'] ) && is_array( $options['plugins'] ) ) {
-            foreach ( $options['plugins'] as $plugin ) {
-                if ( strpos( $plugin, 'facilitated-routines' ) !== false ) {
-                    // Copiar arquivos de tradução na atualização
-                    faciro_copy_translation_files();
-                    break;
-                }
-            }
-        }
-    }
-}, 10, 2 );
-
-
 if ( ! faciro_requirements_met() ) { return; }
+
+require_once FACIRO_DIR . 'includes/install.php';
+register_deactivation_hook( __FILE__, 'faciro_deactivate' );
 
 // Register script translations for JavaScript
 add_action( 'admin_enqueue_scripts', function() {
@@ -325,39 +261,6 @@ function faciro_safe_include( $relative, $label = '' ) {
     faciro_register_error( ( $label ? $label . ' ' : '' ) . '(' . $relative . ') missing' );
     return false;
 }
-
-function faciro_option_default( $key, $default = 1 ) {
-    if ( get_option( $key, null ) === null ) { add_option( $key, $default, '', false ); }
-}
-faciro_option_default( 'faciro_rename_on_upload', 1 );
-faciro_option_default( 'faciro_create_thumbs', 1 );
-faciro_option_default( 'faciro_enable_optimize', 1 );
-faciro_option_default( 'faciro_enable_webp', 1 );
-faciro_option_default( 'faciro_fill_image_title', 1 );
-faciro_option_default( 'faciro_fill_image_description', 1 );
-faciro_option_default( 'faciro_fill_image_caption', 1 );
-faciro_option_default( 'faciro_hide_wp_version', 1 );
-faciro_option_default( 'faciro_disable_heartbeat', 1 );
-faciro_option_default( 'faciro_disable_dashicons_front', 1 );
-faciro_option_default( 'faciro_remove_shortlink', 1 );
-faciro_option_default( 'faciro_disable_embed', 1 );
-faciro_option_default( 'faciro_disable_xmlrpc', 1 );
-faciro_option_default( 'faciro_remove_rsd', 1 );
-faciro_option_default( 'faciro_remove_fse_global_styles', 1 );
-faciro_option_default( 'faciro_remove_emojis', 1 );
-faciro_option_default( 'faciro_remove_header_info', 1 );
-faciro_option_default( 'faciro_strip_version_assets', 1 );
-faciro_option_default( 'faciro_hide_login_errors', 1 );
-faciro_option_default( 'faciro_disable_feeds', 1 );
-faciro_option_default( 'faciro_hide_admin_bar', 1 );
-faciro_option_default( 'faciro_prevent_multisite_signup', 1 );
-faciro_option_default( 'faciro_remove_x_pingback', 1 );
-faciro_option_default( 'faciro_disable_rankmath_sitemap_cache', 1 );
-faciro_option_default( 'faciro_sec_uploads_htaccess', 0 );
-faciro_option_default( 'faciro_sec_wpcontent_htaccess', 0 );
-faciro_option_default( 'faciro_sec_wpincludes_htaccess', 0 );
-faciro_option_default( 'faciro_sec_remove_readme', 0 );
-faciro_option_default( 'faciro_ia_track_enabled', 0 );
 
 add_action( 'plugins_loaded', function(){
     faciro_safe_include( 'includes/i18n.php', 'Translations' );

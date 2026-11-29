@@ -406,13 +406,13 @@ function faciro_generate_sitemap( $type, $page = 1 ) {
             break;
         default:
             // Verificar se é uma taxonomia
-            if ( taxonomy_exists( $type ) ) {
+            if ( taxonomy_exists( $type ) && is_taxonomy_viewable( $type ) ) {
                 $option_name = 'faciro_sitemap_' . $type;
                 if ( ! get_option( $option_name, 1 ) ) return '<?xml version="1.0" encoding="UTF-8"?><error>Sitemap not found</error>';
                 $urls = faciro_get_taxonomy_urls( $type, $page );
             }
             // Verificar se é um custom post type
-            elseif ( post_type_exists( $type ) ) {
+            elseif ( post_type_exists( $type ) && is_post_type_viewable( $type ) ) {
                 $option_name = 'faciro_sitemap_' . $type;
                 if ( ! get_option( $option_name, 1 ) ) return '<?xml version="1.0" encoding="UTF-8"?><error>Sitemap not found</error>';
                 $urls = faciro_get_post_urls( $type, $page );
@@ -685,22 +685,6 @@ add_action( 'update_option', function( $option_name, $old_value, $new_value ) {
     }
 }, 10, 3 );
 
-
-// --- Admin: Ferramentas de Manutenção de Rewrite Rules ---
-
-// AJAX para forçar flush das rewrite rules
-add_action( 'wp_ajax_faciro_flush_rewrite_rules', function() {
-    if ( ! current_user_can( 'manage_options' ) ) {
-        wp_die( esc_html__( 'Unauthorized', 'facilitated-routines' ) );
-    }
-
-    flush_rewrite_rules();
-
-    wp_send_json_success( array(
-        'message' => __( 'Rewrite rules flushed successfully', 'facilitated-routines' ),
-        'rules' => get_option( 'rewrite_rules' )
-    ) );
-} );
 
 // O flush de rewrite rules é feito automaticamente quando as opções de sitemap são alteradas
 // Ver linhas 637-671 onde os hooks de update_option fazem flush automático

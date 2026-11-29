@@ -78,9 +78,6 @@ class FaciroIATrack {
         global $wpdb;
         $this->table_name = $wpdb->prefix . 'faciro_ia_track';
         
-        // Criar tabela na ativação
-        register_activation_hook( FACIRO_FILE, array( $this, 'create_table' ) );
-        
         // Hooks para capturar visitas
         add_action( 'init', array( $this, 'track_visit' ) );
         
@@ -88,32 +85,6 @@ class FaciroIATrack {
         add_action( 'wp_ajax_faciro_ia_track_save_settings', array( $this, 'ajax_save_settings' ) );
         add_action( 'wp_ajax_faciro_ia_track_get_stats', array( $this, 'ajax_get_stats' ) );
         add_action( 'wp_ajax_faciro_ia_track_get_recent_visits', array( $this, 'ajax_get_recent_visits' ) );
-    }
-    
-    /**
-     * Criar tabela para armazenar dados do IA Track
-     */
-    public function create_table() {
-        global $wpdb;
-        
-        $charset_collate = $wpdb->get_charset_collate();
-        
-        $sql = "CREATE TABLE {$this->table_name} (
-            id bigint(20) NOT NULL AUTO_INCREMENT,
-            url varchar(500) NOT NULL,
-            ai_platform varchar(50) NOT NULL,
-            referrer varchar(500) DEFAULT NULL,
-            user_agent text DEFAULT NULL,
-            ip_address varchar(45) DEFAULT NULL,
-            visit_date datetime DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (id),
-            KEY ai_platform (ai_platform),
-            KEY visit_date (visit_date),
-            KEY url (url(191))
-        ) $charset_collate;";
-        
-        require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
-        dbDelta( $sql );
     }
     
     /**
@@ -146,7 +117,6 @@ class FaciroIATrack {
         }
         
         $url = $this->get_current_url();
-        $ip_address = $this->get_client_ip();
         
         // Inserir no banco de dados
         global $wpdb;
@@ -154,15 +124,13 @@ class FaciroIATrack {
         $result = $wpdb->insert(
             $this->table_name,
             array(
-                'url' => $url,
+                'url' => substr( $url, 0, 500 ),
                 'ai_platform' => $ai_platform,
-                'referrer' => $referrer,
-                'user_agent' => $user_agent,
-                'ip_address' => $ip_address,
+                'referrer' => substr( $referrer, 0, 500 ),
+                'user_agent' => substr( $user_agent, 0, 255 ),
                 'visit_date' => current_time( 'mysql' )
             ),
             array(
-                '%s',
                 '%s',
                 '%s',
                 '%s',
@@ -173,6 +141,7 @@ class FaciroIATrack {
         
         // Limpar cache de estatísticas quando nova visita é registrada
         if ( $result ) {
+            faciro_prune_log( $this->table_name, 'visit_date', (int) $wpdb->insert_id );
             wp_cache_delete( 'faciro_ia_track_stats', 'facilitated-routines' );
             wp_cache_delete( 'faciro_ia_track_recent_visits', 'facilitated-routines' );
         }
@@ -239,34 +208,6 @@ class FaciroIATrack {
         $request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
         
         return $protocol . $host . $request_uri;
-    }
-    
-    /**
-     * Obter IP do cliente
-     */
-    private function get_client_ip() {
-        $ip_keys = array(
-            'HTTP_CLIENT_IP',
-            'HTTP_X_FORWARDED_FOR',
-            'HTTP_X_FORWARDED',
-            'HTTP_X_CLUSTER_CLIENT_IP',
-            'HTTP_FORWARDED_FOR',
-            'HTTP_FORWARDED',
-            'REMOTE_ADDR'
-        );
-        
-        foreach ( $ip_keys as $key ) {
-            if ( array_key_exists( $key, $_SERVER ) === true ) {
-                foreach ( explode( ',', sanitize_text_field( wp_unslash( $_SERVER[$key] ) ) ) as $ip ) {
-                    $ip = trim( $ip );
-                    if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) !== false ) {
-                        return $ip;
-                    }
-                }
-            }
-        }
-        
-        return isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
     }
     
     /**
@@ -405,9 +346,9 @@ class FaciroIATrack {
                 ucfirst( $visit->ai_platform );
             
             $visits_data[] = array(
-                'url' => esc_html( $visit->url ),
+                'url' => esc_url_raw( $visit->url, array( 'http', 'https' ) ),
                 'platform' => $platform_name,
-                'referrer' => esc_html( $visit->referrer ),
+                'referrer' => (string) $visit->referrer,
                 'visit_date' => $visit->visit_date
             );
         }

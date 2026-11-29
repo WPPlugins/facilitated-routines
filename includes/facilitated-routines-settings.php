@@ -43,9 +43,6 @@ function faciro_render_settings_page(){
                 <a href="#" class="nav-tab" data-tab="performance-security">
                     <?php echo esc_html__( 'Performance and security', 'facilitated-routines' ); ?>
                 </a>
-                <a href="#" class="nav-tab" data-tab="account">
-                    <?php echo esc_html__( 'Account', 'facilitated-routines' ); ?>
-                </a>
             </h2>
             
             <!-- General Settings Tab -->
@@ -487,7 +484,7 @@ function faciro_render_settings_page(){
                     <div class="fr-grid">
                         <label>
                             <input type="hidden" name="faciro_rename_on_upload" value="0">
-                            <input type="checkbox" name="faciro_rename_on_upload" value="1" <?php checked(1,(int)get_option('faciro_rename_on_upload',1)); ?> />
+                            <input type="checkbox" name="faciro_rename_on_upload" value="1" <?php checked(1,(int)get_option('faciro_rename_on_upload',0)); ?> />
                             <div>
                                 <strong><?php esc_html_e('SEO friendly images','facilitated-routines'); ?></strong>
                                 <br><small><?php esc_html_e('Renames the image file to the post title slug.','facilitated-routines'); ?></small>
@@ -495,7 +492,7 @@ function faciro_render_settings_page(){
                         </label>
                         <label>
                             <input type="hidden" name="faciro_create_thumbs" value="0">
-                            <input type="checkbox" name="faciro_create_thumbs" value="1" <?php checked(1,(int)get_option('faciro_create_thumbs',1)); ?> />
+                            <input type="checkbox" name="faciro_create_thumbs" value="1" <?php checked(1,(int)get_option('faciro_create_thumbs',0)); ?> />
                             <div>
                                 <strong><?php esc_html_e('Generate all thumbnails on demand','facilitated-routines'); ?></strong>
                                 <br><small><?php esc_html_e('Generates all sizes when requested.','facilitated-routines'); ?></small>
@@ -503,7 +500,7 @@ function faciro_render_settings_page(){
                         </label>
                         <label>
                             <input type="hidden" name="faciro_enable_optimize" value="0">
-                            <input type="checkbox" name="faciro_enable_optimize" value="1" <?php checked(1,(int)get_option('faciro_enable_optimize',1)); ?> />
+                            <input type="checkbox" name="faciro_enable_optimize" value="1" <?php checked(1,(int)get_option('faciro_enable_optimize',0)); ?> />
                             <div>
                                 <strong><?php esc_html_e('Optimize all images on demand','facilitated-routines'); ?></strong>
                                 <br><small><?php esc_html_e('Optimize all images when image is requested.','facilitated-routines'); ?></small>
@@ -511,7 +508,7 @@ function faciro_render_settings_page(){
                         </label>
                         <label>
                             <input type="hidden" name="faciro_enable_webp" value="0">
-                            <input type="checkbox" name="faciro_enable_webp" value="1" <?php checked(1,(int)get_option('faciro_enable_webp',1)); ?> />
+                            <input type="checkbox" name="faciro_enable_webp" value="1" <?php checked(1,(int)get_option('faciro_enable_webp',0)); ?> />
                             <div>
                                 <strong><?php esc_html_e('Create .webp version for original and sizes when possible.','facilitated-routines'); ?></strong>
                                 <br><small><?php esc_html_e('Generates WebP files from JPG and PNG whenever possible.','facilitated-routines'); ?></small>
@@ -519,7 +516,7 @@ function faciro_render_settings_page(){
                         </label>
                         <label>
                             <input type="hidden" name="faciro_fill_image_title" value="0">
-                            <input type="checkbox" name="faciro_fill_image_title" value="1" <?php checked(1,(int)get_option('faciro_fill_image_title',1)); ?> />
+                            <input type="checkbox" name="faciro_fill_image_title" value="1" <?php checked(1,(int)get_option('faciro_fill_image_title',0)); ?> />
                             <div>
                                 <strong><?php esc_html_e('Fill image title','facilitated-routines'); ?></strong>
                                 <br><small><?php esc_html_e('Automatically fills the image title with the post title when renaming images.','facilitated-routines'); ?></small>
@@ -527,10 +524,18 @@ function faciro_render_settings_page(){
                         </label>
                         <label>
                             <input type="hidden" name="faciro_fill_image_description" value="0">
-                            <input type="checkbox" name="faciro_fill_image_description" value="1" <?php checked(1,(int)get_option('faciro_fill_image_description',1)); ?> />
+                            <input type="checkbox" name="faciro_fill_image_description" value="1" <?php checked(1,(int)get_option('faciro_fill_image_description',0)); ?> />
                             <div>
                                 <strong><?php esc_html_e('Fill image description','facilitated-routines'); ?></strong>
                                 <br><small><?php esc_html_e('Automatically fills the image description with the post title when renaming images.','facilitated-routines'); ?></small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="hidden" name="faciro_fill_image_caption" value="0">
+                            <input type="checkbox" name="faciro_fill_image_caption" value="1" <?php checked(1,(int)get_option('faciro_fill_image_caption',0)); ?> />
+                            <div>
+                                <strong><?php esc_html_e('Fill image caption','facilitated-routines'); ?></strong>
+                                <br><small><?php esc_html_e('Automatically fills the image caption with the post excerpt or the first words of the content.','facilitated-routines'); ?></small>
                             </div>
                         </label>
                         <label>
@@ -651,67 +656,6 @@ function faciro_render_settings_page(){
                 </div>
             </div><!-- End Performance and security Tab -->
         
-            <!-- Account Tab -->
-            <div class="fr-tab-content" id="account-tab">
-                <div class="fr-panel">
-                    <div class="fr-card">
-                <div class="fr-section-header">
-                    <h2><?php echo esc_html__( 'Account Settings', 'facilitated-routines' ); ?></h2>
-                </div>
-                <div class="fr-section-content">
-                    <p><?php echo esc_html__( 'Manage your account information and credentials.', 'facilitated-routines' ); ?></p>
-                    <form method="post" action="">
-                        <?php wp_nonce_field( 'faciro_account_save', 'faciro_account_nonce' ); ?>
-                        
-                        <div style="max-width: 600px;">
-                            <!-- Email Field -->
-                            <div style="margin-bottom: 24px;">
-                                <label for="accail" style="display: block; font-weight: 600; margin-bottom: 8px;">
-                                    <?php echo esc_html__( 'Email Address', 'facilitated-routines' ); ?>
-                                </label>
-                                <input 
-                                    type="email" 
-                                    id="accail" 
-                                    name="accail" 
-                                    class="regular-text"
-                                    placeholder="<?php esc_attr_e( 'your@email.com', 'facilitated-routines' ); ?>"
-                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px;"
-                                />
-                                <p class="description" style="margin-top: 8px;">
-                                    <?php echo esc_html__( 'Enter your email address for account notifications.', 'facilitated-routines' ); ?>
-                                </p>
-                            </div>
-                            
-                            <!-- Password Field -->
-                            <div style="margin-bottom: 24px;">
-                                <label for="accword" style="display: block; font-weight: 600; margin-bottom: 8px;">
-                                    <?php echo esc_html__( 'Password', 'facilitated-routines' ); ?>
-                                </label>
-                                <input 
-                                    type="password" 
-                                    id="accword" 
-                                    name="accword" 
-                                    class="regular-text"
-                                    placeholder="<?php esc_attr_e( 'Enter your password', 'facilitated-routines' ); ?>"
-                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px;"
-                                />
-                                <p class="description" style="margin-top: 8px;">
-                                    <?php echo esc_html__( 'Leave blank to keep your current password.', 'facilitated-routines' ); ?>
-                                </p>
-                            </div>
-                            
-                            <!-- Submit Button -->
-                            <div style="margin-top: 30px;">
-                                <button type="submit" name="save_account" class="button button-primary" style="padding: 10px 24px;">
-                                    <?php echo esc_html__( 'Save Account Settings', 'facilitated-routines' ); ?>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                    </div>
-                </div>
-            </div><!-- End Account Tab -->
             
         </div><!-- End fr-tabs-wrapper -->
         

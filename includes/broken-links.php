@@ -10,8 +10,6 @@ class FaciroBrokenLinks {
         add_action( 'wp_ajax_faciro_settings_prepare_broken_links', array( $this, 'prepare_broken_links' ) );
         add_action( 'wp_ajax_faciro_settings_process_broken_links', array( $this, 'process_broken_links' ) );
         add_action( 'wp_ajax_faciro_settings_remove_broken_link', array( $this, 'remove_broken_link' ) );
-        add_action( 'wp_ajax_faciro_settings_prepare_remove_all_broken_links', array( $this, 'prepare_remove_all_broken_links' ) );
-        add_action( 'wp_ajax_faciro_settings_process_remove_all_broken_links', array( $this, 'process_remove_all_broken_links' ) );
         add_action( 'wp_ajax_faciro_settings_prepare_pages_without_internal_links', array( $this, 'prepare_pages_without_internal_links' ) );
         add_action( 'wp_ajax_faciro_settings_process_pages_without_internal_links', array( $this, 'process_pages_without_internal_links' ) );
         add_action( 'wp_ajax_faciro_settings_prepare_pages_without_external_links', array( $this, 'prepare_pages_without_external_links' ) );
@@ -69,22 +67,6 @@ class FaciroBrokenLinks {
                     'update_post_meta_cache' => false,
                     'update_post_term_cache' => false
                 ) );
-            }
-            
-            // If still no posts, create a test post for demonstration
-            if ( empty( $posts ) ) {
-                
-                // Create a test post with a broken link for demonstration
-                $test_post_id = wp_insert_post( array(
-                    'post_title' => 'Test Post for Broken Links Scan',
-                    'post_content' => 'This is a test post with a <a href="https://example-broken-link-12345.com">broken link</a> for demonstration purposes.',
-                    'post_status' => 'publish',
-                    'post_type' => 'post'
-                ) );
-                
-                if ( $test_post_id && ! is_wp_error( $test_post_id ) ) {
-                    $posts = array( $test_post_id );
-                }
             }
             
             // Store in transient for processing
@@ -222,6 +204,7 @@ class FaciroBrokenLinks {
         $domain = wp_parse_url( $url, PHP_URL_HOST );
         
         // List of trusted domains that commonly have bot protection
+        // phpcs:disable PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Domain names compared with the links found; nothing is loaded from them.
         $whitelisted_domains = array(
             'facebook.com',
             'twitter.com',
@@ -294,6 +277,7 @@ class FaciroBrokenLinks {
             'web.archive.org',
             'wayback.archive.org',
         );
+        // phpcs:enable PluginCheck.CodeAnalysis.Offloading.OffloadedContent
         
         // Check exact domain match
         if ( in_array( $domain, $whitelisted_domains ) ) {
@@ -317,6 +301,7 @@ class FaciroBrokenLinks {
         $domain = wp_parse_url( $url, PHP_URL_HOST );
         
         // Comprehensive list of domains known for bot protection
+        // phpcs:disable PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Domain names compared with the links found; nothing is loaded from them.
         $protected_domains = array(
             // CDN and Security Services
             'cloudflare.com',
@@ -528,6 +513,7 @@ class FaciroBrokenLinks {
             'gizmodo.com',
             'io9.com',
         );
+        // phpcs:enable PluginCheck.CodeAnalysis.Offloading.OffloadedContent
         
         // Check exact domain match
         if ( in_array( $domain, $protected_domains ) ) {
@@ -639,14 +625,7 @@ class FaciroBrokenLinks {
             return $result1['broken'];
         }
         
-        // Method 2: Try simple get_headers() as fallback
-        $result2 = $this->check_with_get_headers( $url );
-        if ( $result2['status'] === 'success' ) {
-            $this->log_link_check( $url, $result2['code'], $result2['broken'], $result2['details'] );
-            return $result2['broken'];
-        }
-        
-        // Method 3: Try simple GET request with minimal headers
+        // Method 2: Try simple GET request with minimal headers
         $result3 = $this->check_with_simple_get( $url );
         if ( $result3['status'] === 'success' ) {
             $this->log_link_check( $url, $result3['code'], $result3['broken'], $result3['details'] );
@@ -670,11 +649,10 @@ class FaciroBrokenLinks {
      */
     private function check_with_wp_remote( $url ) {
         // Try HEAD first (faster)
-        $response = wp_remote_head( $url, array(
+        $response = wp_safe_remote_head( $url, array(
             'timeout' => 10,
             'redirection' => 5,
             'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            'sslverify' => false,
             'headers' => array(
                 'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
                 'Accept-Language' => 'en-US,en;q=0.5',
@@ -734,60 +712,13 @@ class FaciroBrokenLinks {
     }
     
     /**
-     * Check URL using get_headers() as fallback
-     */
-    private function check_with_get_headers( $url ) {
-        // Create context with reasonable timeout and user agent
-        $context = stream_context_create(array(
-            'http' => array(
-                    'timeout' => 10,
-                'user_agent' => 'Mozilla/5.0 (compatible; LinkChecker/1.0)',
-                'method' => 'HEAD',
-                'follow_location' => true,
-                'max_redirects' => 5
-            )
-        ));
-        
-        $headers = @get_headers( $url, 1, $context );
-        
-        if ( $headers === false || empty( $headers ) ) {
-            return array(
-                'status' => 'failed',
-                'code' => 'get_headers_failed',
-                'broken' => false,
-                'details' => 'get_headers() returned false/empty'
-            );
-        }
-        
-        // Extract status code from first header
-        $status_line = $headers[0];
-        if ( preg_match( '/HTTP\/\d\.\d\s+(\d+)/', $status_line, $matches ) ) {
-            $response_code = intval( $matches[1] );
-            return array(
-                'status' => 'success',
-                'code' => $response_code,
-                'broken' => $this->is_actually_broken( $response_code, $headers ),
-                'details' => "get_headers() returned $response_code"
-            );
-        }
-        
-        return array(
-            'status' => 'failed',
-            'code' => 'parse_error',
-            'broken' => false,
-            'details' => 'Could not parse status code from headers'
-        );
-    }
-    
-    /**
      * Check URL using simple GET request
      */
     private function check_with_simple_get( $url ) {
-        $response = wp_remote_get( $url, array(
+        $response = wp_safe_remote_get( $url, array(
             'timeout' => 8,
             'redirection' => 3,
             'user-agent' => 'Mozilla/5.0 (compatible; LinkChecker/1.0)',
-            'sslverify' => false,
             'headers' => array(
                 'Range' => 'bytes=0-1023', // Only get first 1KB
                 'Accept' => '*/*'
@@ -911,227 +842,44 @@ class FaciroBrokenLinks {
             esc_html( $link_data['url'] ),
             esc_url( $post_url ),
             esc_html( $post_title ),
-            esc_js( wp_json_encode( $link_data ) )
+            esc_attr( wp_json_encode( array( 'post_id' => (int) $post_id, 'url' => $link_data['url'] ) ) )
         );
     }
     
     public function remove_broken_link() {
-        $nonce = isset( $_POST['_ajax_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_ajax_nonce'] ) ) : '';
-        if ( ! wp_verify_nonce( $nonce, 'faciro_settings_remove_broken_link' ) ) {
-            wp_die( 'Security check failed' );
-        }
-        
-        if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( 'Insufficient permissions' );
-        }
-        
-        $link_data_raw = isset( $_POST['link_data'] ) ? sanitize_text_field( wp_unslash( $_POST['link_data'] ) ) : '';
-        
-        if ( empty( $link_data_raw ) ) {
-            wp_send_json_error( array( 'message' => 'No link data received' ) );
-        }
-        
-        // Try to decode as JSON
-        $link_data = json_decode( $link_data_raw, true );
-        
-        if ( json_last_error() !== JSON_ERROR_NONE ) {
-            wp_send_json_error( array( 
-                'message' => 'Invalid JSON data: ' . json_last_error_msg(),
-                'received' => $link_data_raw
-            ) );
-        }
-        
-        if ( ! $link_data || ! isset( $link_data['post_id'] ) || ! isset( $link_data['url'] ) || ! isset( $link_data['full_link'] ) ) {
-            wp_send_json_error( array( 
-                'message' => 'Invalid link data structure',
-                'received' => $link_data_raw,
-                'parsed' => $link_data
-            ) );
-        }
-        
-        $post = get_post( $link_data['post_id'] );
-        if ( ! $post ) {
-            wp_send_json_error( array( 'message' => 'Post not found' ) );
-        }
-        
-        $content = $post->post_content;
-        
-        // Use full_link (the full <a> tag) for replacement for precision
-        $full_link_to_remove = $link_data['full_link'];
-        $replacement_text = $link_data['text'];
+        check_ajax_referer( 'faciro_settings_remove_broken_link' );
 
-        // Escape full link content for regex, and ensure it's removed exactly
-        $pattern = '/' . preg_quote( $full_link_to_remove, '/' ) . '/i';
-        
-        // Remove the specific broken link, replacing the <a> tag with its text
-        $new_content = preg_replace( $pattern, $replacement_text, $content, 1 );
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON, decoded and validated below; the URL is only compared with the stored content.
+        $link_data = isset( $_POST['link_data'] ) ? json_decode( wp_unslash( $_POST['link_data'] ), true ) : null;
+        $post_id   = is_array( $link_data ) && isset( $link_data['post_id'] ) ? absint( $link_data['post_id'] ) : 0;
+        $url       = is_array( $link_data ) && isset( $link_data['url'] ) && is_string( $link_data['url'] ) ? $link_data['url'] : '';
+        $post      = $post_id ? get_post( $post_id ) : null;
 
-        // Fallback: If the initial replacement fails (e.g., due to escaped characters not being 
-        // perfectly matched), try a looser match just on the href attribute.
-        if ( $new_content === $content ) {
-            $url_quoted = preg_quote( $link_data['url'], '/' );
-            $pattern_loose = '/<a[^>]+href=["\']' . $url_quoted . '["\'][^>]*>(.*?)<\/a>/i';
-            $new_content = preg_replace( $pattern_loose, '$1', $content, 1 ); // Replace link with its inner text ($1)
+        if ( ! current_user_can( 'manage_options' ) || ! $post || ! current_user_can( 'edit_post', $post_id ) ) {
+            wp_send_json_error( array( 'message' => __( 'Unauthorized', 'facilitated-routines' ) ) );
         }
-        
-        if ( $new_content === $content ) {
-             wp_send_json_error( array( 
-                'message' => 'Failed to find and remove link in post content.',
-                'link_to_remove' => $full_link_to_remove,
-                'post_content_match' => substr($content, 0, 500) . '...'
-            ) );
+
+        if ( '' === $url ) {
+            wp_send_json_error( array( 'message' => __( 'Invalid link data.', 'facilitated-routines' ) ) );
         }
-        
-        // Update the post
-        $result = wp_update_post( array(
-            'ID' => $link_data['post_id'],
-            'post_content' => $new_content
-        ) );
-        
-        if ( is_wp_error( $result ) ) {
-            wp_send_json_error( array( 'message' => 'Failed to update post: ' . $result->get_error_message() ) );
+
+        // Unwraps the links to this URL and keeps everything inside them.
+        $content = preg_replace_callback( '/<a\s[^>]*?href=(["\'])(.*?)\1[^>]*>(.*?)<\/a>/is', function( $m ) use ( $url ) {
+            return $m[2] === $url ? $m[3] : $m[0];
+        }, $post->post_content );
+
+        if ( null === $content || $content === $post->post_content ) {
+            wp_send_json_error( array( 'message' => __( 'The link was not found in the content. Nothing was changed.', 'facilitated-routines' ) ) );
         }
-        
-        wp_send_json_success( array( 'message' => 'Link removed successfully' ) );
+
+        $updated = wp_update_post( wp_slash( array( 'ID' => $post_id, 'post_content' => $content ) ), true );
+        if ( is_wp_error( $updated ) ) {
+            wp_send_json_error( array( 'message' => $updated->get_error_message() ) );
+        }
+
+        wp_send_json_success( array( 'message' => __( 'Link removed successfully', 'facilitated-routines' ) ) );
     }
-    
-    public function prepare_remove_all_broken_links() {
-        $nonce = isset( $_POST['_ajax_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_ajax_nonce'] ) ) : '';
-        if ( ! wp_verify_nonce( $nonce, 'faciro_settings_prepare_remove_all_broken_links' ) ) {
-            wp_die( 'Security check failed' );
-        }
-        
-        if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( 'Insufficient permissions' );
-        }
-        
-        // Get all broken links from the current list (this uses a simplified approach)
-        $broken_links = $this->get_all_broken_links();
-        
-        // Store in transient for processing
-        set_transient( 'faciro_remove_all_broken_links', $broken_links, HOUR_IN_SECONDS );
-        
-        wp_send_json_success( array(
-            'total' => count( $broken_links ),
-            'batch' => 3 // Process 3 links at a time
-        ) );
-    }
-    
-    public function process_remove_all_broken_links() {
-        $nonce = isset( $_POST['_ajax_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_ajax_nonce'] ) ) : '';
-        if ( ! wp_verify_nonce( $nonce, 'faciro_settings_process_remove_all_broken_links' ) ) {
-            wp_die( 'Security check failed' );
-        }
-        
-        if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( 'Insufficient permissions' );
-        }
-        
-        $page = isset( $_POST['page'] ) ? intval( sanitize_text_field( wp_unslash( $_POST['page'] ) ) ) : 1;
-        $batch = isset( $_POST['batch'] ) ? intval( sanitize_text_field( wp_unslash( $_POST['batch'] ) ) ) : 3;
-        
-        $broken_links = get_transient( 'faciro_remove_all_broken_links' );
-        if ( ! $broken_links ) {
-            wp_send_json_error( array( 'message' => 'No links to remove' ) );
-        }
-        
-        $offset = ( $page - 1 ) * $batch;
-        $links_batch = array_slice( $broken_links, $offset, $batch );
-        
-        $processed = 0;
-        $removed = 0;
-        $errors = 0;
-        
-        foreach ( $links_batch as $link_data ) {
-            $processed++;
-            
-            $post = get_post( $link_data['post_id'] );
-            if ( ! $post ) {
-                $errors++;
-                continue;
-            }
-            
-            $content = $post->post_content;
-            
-            // Use full_link (the full <a> tag) for replacement for precision
-            $full_link_to_remove = $link_data['full_link'];
-            $replacement_text = $link_data['text'];
 
-            // Escape full link content for regex, and ensure it's removed exactly
-            $pattern = '/' . preg_quote( $full_link_to_remove, '/' ) . '/i';
-            
-            // Remove the specific broken link, replacing the <a> tag with its text
-            $new_content = preg_replace( $pattern, $replacement_text, $content, 1 );
-
-            // Fallback: If the initial replacement fails, try a looser match
-            if ( $new_content === $content ) {
-                $url_quoted = preg_quote( $link_data['url'], '/' );
-                $pattern_loose = '/<a[^>]+href=["\']' . $url_quoted . '["\'][^>]*>(.*?)<\/a>/i';
-                $new_content = preg_replace( $pattern_loose, '$1', $content, 1 ); 
-            }
-            
-            if ( $new_content !== $content ) {
-                $result = wp_update_post( array(
-                    'ID' => $link_data['post_id'],
-                    'post_content' => $new_content
-                ) );
-                
-                if ( ! is_wp_error( $result ) ) {
-                    $removed++;
-                } else {
-                    $errors++;
-                }
-            } else {
-                $errors++;
-            }
-        }
-        
-        $total_links = count( $broken_links );
-        $done = ( $offset + $batch ) >= $total_links;
-        
-        if ( $done ) {
-            delete_transient( 'faciro_remove_all_broken_links' );
-        }
-        
-        wp_send_json_success( array(
-            'processed' => $processed,
-            'removed' => $removed,
-            'errors' => $errors,
-            'done' => $done
-        ) );
-    }
-    
-    /**
-     * Retorna todos os links marcados como broken (true) no cache de transients.
-     */
-    private function get_all_broken_links() {
-        $all_broken_links = array();
-        $posts_to_scan = get_transient( 'faciro_broken_links_posts' );
-
-        // Se o scan de posts foi completado, precisamos re-scanear para encontrar os links.
-        // O transiente 'faciro_broken_links_posts' é excluído após a conclusão do scan no `process_broken_links`.
-        // Para a funcionalidade 'remover todos', devemos usar os links que foram *encontrados* no último scan completo.
-        // Visto que o código original não armazena a lista final de links quebrados em um transient,
-        // é necessário re-executar a lógica de scan em todos os posts para simular a lista final.
-        // O cache de links quebrados *is_broken_link(url)* é mantido e usado aqui.
-
-        // Se você precisa que 'remover todos' funcione sem rodar um novo scan,
-        // o `process_broken_links` precisa armazenar a lista completa de links quebrados em um transient dedicado.
-
-        // SIMPLIFICADO: Para que o `prepare_remove_all_broken_links` funcione, vamos assumir que o último scan
-        // foi concluído e os links quebrados foram armazenados em um novo transient (faciro_last_broken_links_list).
-        // *Este transient precisaria ser populado no `process_broken_links` após o loop de processamento de batch.*
-        
-        $all_broken_links = get_transient( 'faciro_last_broken_links_list' );
-
-        if ( ! is_array( $all_broken_links ) ) {
-            // Em caso de lista vazia ou não encontrada, retorna um array vazio.
-        return array();
-        }
-
-        return $all_broken_links;
-    }
-    
     private function clear_broken_links_cache_internal() {
         // Clear the cache without nonce verification (internal use)
         delete_transient( 'faciro_broken_links_cache' );

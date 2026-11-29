@@ -16,7 +16,7 @@ jQuery(function($){
     }
     
     function showNotification(message, type = 'success') {
-        const $notification = $('<div class="fr-notification fr-notification-' + type + '">' + message + '</div>');
+        const $notification = $('<div>').addClass('fr-notification fr-notification-' + type).text(message);
         $('body').append($notification);
         setTimeout(() => $notification.addClass('show'), 100);
         setTimeout(() => {
@@ -62,10 +62,6 @@ jQuery(function($){
                     if(d.items.length && $list.is(':hidden')){ 
                         $list.prev('h3').show(); 
                         $list.show();
-                        // Show "Remove all" button for broken links
-                        if($list.attr('id') === 'fr-broken-links-list') {
-                            $('#fr-broken-links-remove-all').show();
-                        }
                     } 
                     d.items.forEach(function(it){ 
                         $list.append('<li class="fr-list-item">' + it + '</li>');
@@ -127,17 +123,13 @@ jQuery(function($){
     const r1 = new runner({ prepare:'faciro_settings_prepare_bulk', process:'faciro_settings_process_bulk', noncePrepare:FACIROI18N.noncePrepare, nonceProcess:FACIROI18N.nonceProcess });
     $('#fr-run').on('click', function(e){ e.preventDefault(); r1.start($(this), $('#fr-progress'), $('#fr-bar'), $('#fr-stats')); });
     const r2 = new runner({ prepare:'faciro_settings_prepare_clean', process:'faciro_settings_process_clean', noncePrepare:FACIROI18N.noncePrepareClean, nonceProcess:FACIROI18N.nonceProcessClean });
-    $('#fr-clean-run').on('click', function(e){ e.preventDefault(); r2.start($(this), $('#fr-clean-progress'), $('#fr-clean-bar'), $('#fr-clean-stats')); });
+    $('#fr-clean-run').on('click', function(e){ e.preventDefault(); r2.start($(this), $('#fr-clean-progress'), $('#fr-clean-bar'), $('#fr-clean-stats'), $('#fr-clean-list')); });
     const r3 = new runner({ prepare:'faciro_settings_prepare_find', process:'faciro_settings_process_find', noncePrepare:FACIROI18N.noncePrepareFind, nonceProcess:FACIROI18N.nonceProcessFind });
     $('#fr-find-run').on('click', function(e){ e.preventDefault(); r3.start($(this), $('#fr-find-progress'), $('#fr-find-bar'), $('#fr-find-stats'), $('#fr-find-list')); });
     const r4 = new runner({ prepare:'faciro_settings_prepare_broken', process:'faciro_settings_process_broken', noncePrepare:FACIROI18N.noncePrepareBroken, nonceProcess:FACIROI18N.nonceProcessBroken });
     $('#fr-broken-run').on('click', function(e){ e.preventDefault(); r4.start($(this), $('#fr-broken-progress'), $('#fr-broken-bar'), $('#fr-broken-stats'), $('#fr-broken-list')); });
-    const r5 = new runner({ prepare:'faciro_settings_prepare_broken_fix_all', process:'faciro_settings_process_broken_fix_all', noncePrepare:FACIROI18N.noncePrepareBfixAll, nonceProcess:FACIROI18N.nonceProcessBfixAll });
-    $('#fr-bfix-run').on('click', function(e){ e.preventDefault(); r5.start($(this), $('#fr-bfix-progress'), $('#fr-bfix-bar'), $('#fr-bfix-stats')); });
     const r6 = new runner({ prepare:'faciro_settings_prepare_broken_links', process:'faciro_settings_process_broken_links', noncePrepare:FACIROI18N.noncePrepareBrokenLinks, nonceProcess:FACIROI18N.nonceProcessBrokenLinks });
     $('#fr-broken-links-run').on('click', function(e){ e.preventDefault(); r6.start($(this), $('#fr-broken-links-progress'), $('#fr-broken-links-bar'), $('#fr-broken-links-stats'), $('#fr-broken-links-list')); });
-    const r7 = new runner({ prepare:'faciro_settings_prepare_remove_all_broken_links', process:'faciro_settings_process_remove_all_broken_links', noncePrepare:FACIROI18N.noncePrepareRemoveAllBrokenLinks, nonceProcess:FACIROI18N.nonceProcessRemoveAllBrokenLinks });
-    $('#fr-broken-links-remove-all-btn').on('click', function(e){ e.preventDefault(); r7.start($(this), $('#fr-broken-links-remove-all-progress'), $('#fr-broken-links-remove-all-bar'), $('#fr-broken-links-remove-all-stats')); });
     const r8 = new runner({ prepare:'faciro_settings_prepare_pages_without_internal_links', process:'faciro_settings_process_pages_without_internal_links', noncePrepare:FACIROI18N.noncePreparePagesWithoutInternalLinks, nonceProcess:FACIROI18N.nonceProcessPagesWithoutInternalLinks });
     $('#fr-pages-without-internal-links-run').on('click', function(e){ e.preventDefault(); r8.start($(this), $('#fr-pages-without-internal-links-progress'), $('#fr-pages-without-internal-links-bar'), $('#fr-pages-without-internal-links-stats'), $('#fr-pages-without-internal-links-list')); });
     const r9 = new runner({ prepare:'faciro_settings_prepare_pages_without_external_links', process:'faciro_settings_process_pages_without_external_links', noncePrepare:FACIROI18N.noncePreparePagesWithoutExternalLinks, nonceProcess:FACIROI18N.nonceProcessPagesWithoutExternalLinks });
@@ -449,15 +441,8 @@ jQuery(function($){
         }
     });
     
-    // Show/hide "Remove all broken links" button
-    $('#fr-broken-links-list').on('DOMNodeInserted', function() {
-        if ($('#fr-broken-links-list li').length > 0) {
-            $('#fr-broken-links-remove-all').show();
-        }
-    });
-    
     // Remove individual broken link
-    $('#fr-broken-links-list').on('click', '.fr-remove-broken-link', function(e) {
+    $('#fr-broken-links-list').off('click', '.fr-remove-broken-link').on('click', '.fr-remove-broken-link', function(e) {
         e.preventDefault();
         const $btn = $(this);
         const linkData = $btn.data('link');
@@ -485,10 +470,6 @@ jQuery(function($){
                 setTimeout(() => {
                     $btn.closest('li').fadeOut(300, function() {
                         $(this).remove();
-                        // Hide "Remove all" button if no more links
-                        if ($('#fr-broken-links-list li').length === 0) {
-                            $('#fr-broken-links-remove-all').hide();
-                        }
                     });
                 }, 1500);
             } else {
@@ -581,6 +562,15 @@ jQuery(function($){
         });
     }
     
+    // Monta um item de log como nós do DOM: valores vindos de visitantes entram só como texto
+    function frLogContent(url, details, $action) {
+        const $details = $('<div class="fr-404-log-details">');
+        details.forEach(function(detail) {
+            $('<div class="fr-404-log-detail">').append($('<strong>').text(detail.label + ':'), ' ', $('<span>').text(detail.value)).appendTo($details);
+        });
+        return [$('<div class="fr-404-log-url">').text(url), $details, $('<div class="fr-404-log-actions">').append($action)];
+    }
+
     function display404Logs(logs) {
         const $list = $('#fr-404-monitor-list');
         $list.empty();
@@ -595,28 +585,12 @@ jQuery(function($){
             
             const details = [
                 { label: 'Data/Hora', value: log.formatted_time },
-                { label: 'País', value: log.country || 'Unknown' },
                 { label: 'Acessos', value: log.count },
                 { label: 'Referer', value: log.referer || 'N/A' }
             ];
             
-            const detailsHtml = details.map(detail => 
-                `<div class="fr-404-log-detail">
-                    <strong>${detail.label}:</strong>
-                    <span>${detail.value}</span>
-                </div>`
-            ).join('');
-            
-            $item.html(`
-                <div class="fr-404-log-url">${log.url}</div>
-                <div class="fr-404-log-details">${detailsHtml}</div>
-                <div class="fr-404-log-actions">
-                    <button class="button button-small fr-delete-404-log" data-log-id="${log.id}">
-                        Deletar
-                    </button>
-                </div>
-            `);
-            
+            $item.append(frLogContent(log.url, details, $('<button type="button" class="button button-small fr-delete-404-log">').attr('data-log-id', log.id).text('Deletar')));
+
             $list.append($item);
         });
     }
@@ -891,57 +865,39 @@ jQuery(function($){
         $('#faciro-ia-month-visits').text(data.month_visits || 0);
         
         // Display platform stats
-        let platformHtml = '';
+        const $platforms = $('#faciro-ia-platform-stats').empty();
         if (data.platform_stats && data.platform_stats.length > 0) {
             data.platform_stats.forEach(function(stat) {
-                platformHtml += `
-                    <div class="fr-stat-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
-                        <div class="fr-stat-number">${stat.count}</div>
-                        <div class="fr-stat-label">${stat.platform}</div>
-                    </div>
-                `;
+                $('<div class="fr-stat-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">')
+                    .append($('<div class="fr-stat-number">').text(stat.count), $('<div class="fr-stat-label">').text(stat.platform))
+                    .appendTo($platforms);
             });
         } else {
-            platformHtml = '<p style="text-align: center; color: #6c757d; padding: 20px;">Nenhuma visita de IA registrada ainda.</p>';
+            $platforms.append(frNoVisits());
         }
-        $('#faciro-ia-platform-stats').html(platformHtml);
     }
-    
+
+    function frNoVisits() {
+        return $('<p style="text-align: center; color: #6c757d; padding: 20px;">').text('Nenhuma visita de IA registrada ainda.');
+    }
+
     function displayRecentIATrackVisits(visits) {
-        let html = '';
-        if (visits && visits.length > 0) {
-            visits.forEach(function(visit) {
-                html += `
-                    <div class="fr-404-log-item">
-                        <div class="fr-404-log-url">${visit.url}</div>
-                        <div class="fr-404-log-details">
-                            <div class="fr-404-log-detail">
-                                <strong>IA:</strong>
-                                <span>${visit.platform}</span>
-                            </div>
-                            <div class="fr-404-log-detail">
-                                <strong>Referrer:</strong>
-                                <span>${visit.referrer || 'Direct'}</span>
-                            </div>
-                            <div class="fr-404-log-detail">
-                                <strong>Data:</strong>
-                                <span>${visit.visit_date}</span>
-                            </div>
-                        </div>
-                        <div class="fr-404-log-actions">
-                            <button class="button button-small" onclick="window.open('${visit.url}', '_blank')">
-                                Ver URL
-                            </button>
-                        </div>
-                    </div>
-                `;
-            });
-        } else {
-            html = '<p style="text-align: center; color: #6c757d; padding: 20px;">Nenhuma visita de IA registrada ainda.</p>';
+        const $list = $('#faciro-ia-recent-visits').empty();
+        if (!visits || visits.length === 0) {
+            $list.append(frNoVisits());
+            return;
         }
-        $('#faciro-ia-recent-visits').html(html);
+        visits.forEach(function(visit) {
+            const isHttp = /^https?:\/\//i.test(visit.url);
+            const $link = isHttp ? $('<a class="button button-small" target="_blank" rel="noopener noreferrer">').attr('href', visit.url).text('Ver URL') : $();
+            $('<div class="fr-404-log-item">').append(frLogContent(visit.url, [
+                { label: 'IA', value: visit.platform },
+                { label: 'Referrer', value: visit.referrer || 'Direct' },
+                { label: 'Data', value: visit.visit_date }
+            ], $link)).appendTo($list);
+        });
     }
-    
+
     // Load IA Track data automatically when the IA Track page is loaded
     if (window.location.href.indexOf('facilitated-routines-ia-track') !== -1) {
         $(document).ready(function() {

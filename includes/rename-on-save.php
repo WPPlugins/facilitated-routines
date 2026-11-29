@@ -36,7 +36,6 @@ function faciro_remove_image_metadata( $file_path ) {
             if ( ! $image ) return false;
             // Remove EXIF data by recreating the image
             $result = imagejpeg( $image, $file_path, 90 );
-            imagedestroy( $image );
             return $result;
             
         case 'image/png':
@@ -44,7 +43,6 @@ function faciro_remove_image_metadata( $file_path ) {
             if ( ! $image ) return false;
             // PNG doesn't have EXIF, but we can remove other metadata
             $result = imagepng( $image, $file_path, 6 );
-            imagedestroy( $image );
             return $result;
             
         case 'image/gif':
@@ -52,7 +50,6 @@ function faciro_remove_image_metadata( $file_path ) {
             if ( ! $image ) return false;
             // GIF doesn't have EXIF, but we can remove other metadata
             $result = imagegif( $image, $file_path );
-            imagedestroy( $image );
             return $result;
             
         case 'image/webp':
@@ -60,7 +57,6 @@ function faciro_remove_image_metadata( $file_path ) {
                 $image = imagecreatefromwebp( $file_path );
                 if ( ! $image ) return false;
                 $result = imagewebp( $image, $file_path, 90 );
-                imagedestroy( $image );
                 return $result;
             }
             return false;
@@ -100,8 +96,25 @@ function faciro_rename_attachment_to_post_title( $attachment_id, $parent_post_id
     $final_path = $file_path;
     $relative = ltrim( str_replace( $uploads['basedir'], '', $file_path ), '/' );
     
+    // Só altera o anexo quem pode editar o anexo e o post
+    if ( ! current_user_can( 'edit_post', $attachment_id ) || ! current_user_can( 'edit_post', $parent_post_id ) ) { return 'skip'; }
+
+    $needs_rename = ! $already_has_slug && $dest !== $pathinfo['basename'];
+    $updates      = faciro_image_field_updates( $attachment_id, $parent_post_id );
+    if ( ! $needs_rename && ! $updates && ! (int) get_option( 'faciro_remove_metadata', 0 ) ) { return 'skip'; }
+
+    // Imagem usada em outro lugar não é alterada
+    $usage = array( 'thumb_post' => $parent_post_id, 'skip_content_of' => $parent_post_id, 'parent' => true );
+    if ( faciro_attachment_in_use( $attachment_id, $usage ) ) { return 'skip'; }
+
+    // Renomear quebraria a imagem citada no próprio conteúdo
+    if ( $needs_rename ) {
+        $usage['skip_content_of'] = 0;
+        $needs_rename = ! faciro_attachment_in_use( $attachment_id, $usage );
+    }
+
     // Se o arquivo NÃO tem o slug, renomear
-    if ( ! $already_has_slug && $dest !== $pathinfo['basename'] ) {
+    if ( $needs_rename && $dest !== $pathinfo['basename'] ) {
         $new_path = trailingslashit( $dir ) . $dest;
         $fs = faciro_get_filesystem();
         
@@ -143,7 +156,10 @@ function faciro_rename_attachment_to_post_title( $attachment_id, $parent_post_id
     // SEMPRE executar estas funções, independente de ter renomeado ou não
     
     // 1. Preencher campos de imagem (title, description, caption)
-    faciro_fill_image_fields( $attachment_id, $parent_post_id );
+    if ( $updates ) {
+        $updates['ID'] = $attachment_id;
+        wp_update_post( wp_slash( $updates ) );
+    }
     
     // 2. Remover metadata EXIF se a opção estiver ativada
     if ( (int) get_option( 'faciro_remove_metadata', 0 ) ) {
@@ -167,7 +183,7 @@ function faciro_rename_attachment_to_post_title( $attachment_id, $parent_post_id
     return $renamed ? true : 'skip';
 }}
 add_action( 'save_post', function( $post_id, $post, $update ){
-    if ( ! (int) get_option( 'faciro_rename_on_upload', 1 ) ) { return; }
+    if ( ! (int) get_option( 'faciro_rename_on_upload', 0 ) ) { return; }
     if ( defined('DOING_AUTOSAVE') && DOING_AUTOSAVE ) { return; }
     if ( wp_is_post_revision( $post_id ) ) { return; }
     if ( 'auto-draft' === $post->post_status ) { return; }
@@ -177,21 +193,21 @@ add_action( 'save_post', function( $post_id, $post, $update ){
 }, 20, 3 );
 
 /**
- * Fill image fields (title, description, caption) based on post content
+ * Image fields (title, description, caption) that differ from the post content
  */
-function faciro_fill_image_fields( $attachment_id, $parent_post_id ) {
-    if ( ! $attachment_id || ! $parent_post_id ) { return; }
+function faciro_image_field_updates( $attachment_id, $parent_post_id ) {
+    if ( ! $attachment_id || ! $parent_post_id ) { return array(); }
     
     $post = get_post( $parent_post_id );
-    if ( ! $post ) { return; }
+    if ( ! $post ) { return array(); }
     
     $attachment = get_post( $attachment_id );
-    if ( ! $attachment ) { return; }
+    if ( ! $attachment ) { return array(); }
     
     $updates = array();
     
     // Fill image title
-    if ( (int) get_option( 'faciro_fill_image_title', 1 ) ) {
+    if ( (int) get_option( 'faciro_fill_image_title', 0 ) ) {
         $image_title = sanitize_text_field( $post->post_title );
         if ( $image_title && $attachment->post_title !== $image_title ) {
             $updates['post_title'] = $image_title;
@@ -199,7 +215,7 @@ function faciro_fill_image_fields( $attachment_id, $parent_post_id ) {
     }
     
     // Fill image description
-    if ( (int) get_option( 'faciro_fill_image_description', 1 ) ) {
+    if ( (int) get_option( 'faciro_fill_image_description', 0 ) ) {
         $description = '';
         if ( $post->post_excerpt ) {
             $description = sanitize_textarea_field( $post->post_excerpt );
@@ -214,7 +230,7 @@ function faciro_fill_image_fields( $attachment_id, $parent_post_id ) {
     }
     
     // Fill image caption
-    if ( (int) get_option( 'faciro_fill_image_caption', 1 ) ) {
+    if ( (int) get_option( 'faciro_fill_image_caption', 0 ) ) {
         $caption = '';
         if ( $post->post_excerpt ) {
             $caption = sanitize_textarea_field( $post->post_excerpt );
@@ -228,11 +244,7 @@ function faciro_fill_image_fields( $attachment_id, $parent_post_id ) {
         }
     }
     
-    // Update attachment if there are changes
-    if ( ! empty( $updates ) ) {
-        $updates['ID'] = $attachment_id;
-        wp_update_post( $updates );
-    }
+    return $updates;
 }
 
 // Hook to remove metadata on image upload

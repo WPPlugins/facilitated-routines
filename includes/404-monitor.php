@@ -21,9 +21,6 @@ class Faciro404Monitor {
         // Define o nome da tabela com o prefixo do WordPress.
         $this->table_name = $wpdb->prefix . 'faciro_404_logs';
         
-        // Cria a tabela imediatamente
-        $this->create_table();
-        
         // Nova abordagem: Intercepta TODAS as requisições
         add_action( 'init', array( $this, 'check_404_on_init' ), 1 );
         
@@ -68,7 +65,7 @@ class Faciro404Monitor {
      */
     private function log_404_request( $hook_source = 'UNKNOWN' ) {
         // Verifica se o monitoramento está habilitado
-        if ( ! get_option( 'faciro_404_monitor_enabled', 1 ) ) {
+        if ( ! get_option( 'faciro_404_monitor_enabled', 0 ) ) {
             return;
         }
         
@@ -123,16 +120,18 @@ class Faciro404Monitor {
         // Coleta as informações da requisição
         $referer    = isset( $_SERVER['HTTP_REFERER'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
         $user_agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
-        $ip_address = $this->get_client_ip();
-        $country    = $this->get_country_from_ip( $ip_address );
+        $current_url = substr( $current_url, 0, 2000 );
+        $referer     = substr( $referer, 0, 500 );
+        $user_agent  = substr( $user_agent, 0, 255 );
         
         // Verifica se já existe um registro para esta URL hoje
         // Nota: Query direta necessária para verificar duplicatas em tempo real
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         $existing = $wpdb->get_row( $wpdb->prepare(
-            "SELECT id, count FROM %i WHERE url = %s AND DATE(timestamp) = CURDATE()",
+            "SELECT id, count FROM %i WHERE url = %s AND timestamp >= %s LIMIT 1",
             $this->table_name,
-            $current_url
+            $current_url,
+            current_time( 'Y-m-d' ) . ' 00:00:00'
         ) );
         
         if ( $existing ) {
@@ -146,14 +145,10 @@ class Faciro404Monitor {
                     'timestamp'  => current_time( 'mysql' ),
                     'referer'    => $referer,
                     'user_agent' => $user_agent,
-                    'ip_address' => $ip_address,
-                    'country'    => $country,
                 ),
                 array( 'id' => $existing->id )
             );
             
-            if ( $result !== false ) {
-            }
         } else {
             // Se não existe, insere um novo registro
             // Nota: Query direta necessária para inserir log em tempo real
@@ -164,15 +159,13 @@ class Faciro404Monitor {
                     'url'        => $current_url,
                     'referer'    => $referer,
                     'user_agent' => $user_agent,
-                    'ip_address' => $ip_address,
-                    'country'    => $country,
                     'timestamp'  => current_time( 'mysql' ),
                     'count'      => 1,
                 )
             );
             
-            if ( $result !== false ) {
-            } else {
+            if ( $result ) {
+                faciro_prune_log( $this->table_name, 'timestamp', (int) $wpdb->insert_id );
             }
         }
     }
@@ -230,7 +223,6 @@ class Faciro404Monitor {
                         <th>URL</th>
                         <th>Referer</th>
                         <th>User Agent</th>
-                        <th>País</th>
                         <th>Data/Hora</th>
                         <th>Visitas</th>
                         <th>Ações</th>
@@ -238,7 +230,7 @@ class Faciro404Monitor {
                 </thead>
                 <tbody id="logs-table-body">
                     <tr>
-                        <td colspan="7">Carregando...</td>
+                        <td colspan="6">Carregando...</td>
                     </tr>
                 </tbody>
             </table>
@@ -247,36 +239,6 @@ class Faciro404Monitor {
     }
     
     
-    
-    /**
-     * Cria a tabela no banco de dados para armazenar os logs.
-     */
-    public function create_table() {
-        global $wpdb;
-        $charset_collate = $wpdb->get_charset_collate();
-        
-        // Estrutura SQL da tabela.
-        $sql = "CREATE TABLE {$this->table_name} (
-            id bigint(20) NOT NULL AUTO_INCREMENT,
-            url text NOT NULL,
-            referer text DEFAULT NULL,
-            user_agent text DEFAULT NULL,
-            ip_address varchar(45) DEFAULT NULL,
-            country varchar(10) DEFAULT 'Unknown',
-            timestamp datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            count int(11) NOT NULL DEFAULT 1,
-            PRIMARY KEY (id),
-            KEY url_index (url(191)),
-            KEY timestamp_index (timestamp),
-            KEY ip_index (ip_address)
-        ) $charset_collate;";
-        
-        // Inclui o arquivo do WordPress necessário para usar a função dbDelta.
-        require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
-        dbDelta( $sql );
-        
-        // Log da criação da tabela
-    }
     
     /**
      * Função principal - template_redirect (mais rigorosa)
@@ -367,72 +329,6 @@ class Faciro404Monitor {
     }
 
     /**
-     * Obtém o IP real do cliente
-     */
-    private function get_client_ip() {
-        $ip_keys = array(
-            'HTTP_CF_CONNECTING_IP',     // Cloudflare
-            'HTTP_CLIENT_IP',            // Proxy
-            'HTTP_X_FORWARDED_FOR',      // Load balancer/proxy
-            'HTTP_X_FORWARDED',          // Proxy
-            'HTTP_X_CLUSTER_CLIENT_IP',  // Cluster
-            'HTTP_FORWARDED_FOR',        // Proxy
-            'HTTP_FORWARDED',            // Proxy
-            'REMOTE_ADDR'                // Padrão
-        );
-        
-        foreach ( $ip_keys as $key ) {
-            if ( ! empty( $_SERVER[$key] ) ) {
-                // Pega o primeiro IP da lista (pode haver vários se houver proxies).
-                $ip = explode( ',', sanitize_text_field( wp_unslash( $_SERVER[$key] ) ) )[0];
-                $ip = trim( $ip );
-                
-                // Valida o IP
-                if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
-                    return $ip;
-                }
-            }
-        }
-        
-        return 'Unknown';
-    }
-
-    /**
-     * Tenta identificar o país do visitante a partir do IP.
-     */
-    private function get_country_from_ip( $ip ) {
-        if ( empty( $ip ) || $ip === 'Unknown' ) {
-            return 'Unknown';
-        }
-        
-        // Cache por 1 hora para evitar muitas requisições à API
-        $cache_key = 'faciro_country_' . md5( $ip );
-        $cached_country = wp_cache_get( $cache_key, 'faciro' );
-        
-        if ( $cached_country !== false ) {
-            return $cached_country;
-        }
-        
-        // Usa uma API externa para obter o código do país.
-        $response = wp_remote_get( 'https://ipapi.co/' . $ip . '/country_code/', array( 'timeout' => 2 ) );
-        
-        if ( is_wp_error( $response ) ) {
-            return 'API Error';
-        }
-        
-        $country_code = trim( wp_remote_retrieve_body( $response ) );
-        
-        if ( strlen( $country_code ) === 2 && ctype_alpha( $country_code ) ) {
-            $country_code = strtoupper( $country_code );
-            // Cache por 1 hora
-            wp_cache_set( $cache_key, $country_code, 'faciro', HOUR_IN_SECONDS );
-            return $country_code;
-        }
-        
-        return 'Invalid';
-    }
-    
-    /**
      * AJAX: Obtém logs 404
      */
     public function get_404_logs_ajax() {
@@ -464,7 +360,7 @@ class Faciro404Monitor {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         $logs = $wpdb->get_results(
             $wpdb->prepare(
-                "SELECT * FROM %i ORDER BY timestamp DESC LIMIT %d OFFSET %d",
+                "SELECT id, url, referer, user_agent, timestamp, count FROM %i ORDER BY timestamp DESC LIMIT %d OFFSET %d",
                 $this->table_name,
                 $per_page,
                 $offset
@@ -485,10 +381,8 @@ class Faciro404Monitor {
                 'url' => $log->url,
                 'referer' => $log->referer,
                 'user_agent' => $log->user_agent,
-                'country' => $log->country,
-                'ip_address' => $log->ip_address,
                 'timestamp' => $log->timestamp,
-                'formatted_time' => current_time( 'd/m/Y H:i:s', false ),
+                'formatted_time' => mysql2date( 'd/m/Y H:i:s', $log->timestamp ),
                 'count' => $log->count
             );
         }

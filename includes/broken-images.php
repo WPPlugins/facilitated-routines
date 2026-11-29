@@ -151,6 +151,11 @@ function faciro_url_is_broken( $url ){
     
     $url = trim( $url );
     
+    // Imagens embutidas não são arquivos
+    if ( preg_match( '#^(data|blob|about|javascript):#i', $url ) ) {
+        return false;
+    }
+    
     // Remover parâmetros de query e fragmentos da URL para verificação
     $url_clean = preg_replace( '/\?.*/', '', $url );
     $url_clean = preg_replace( '/#.*/', '', $url_clean );
@@ -211,16 +216,20 @@ function faciro_url_is_broken( $url ){
             // Para URLs locais que não foram encontradas no FS, fazer verificação HTTP
             // IMPORTANTE: Se responder HTTP com sucesso, arquivo existe e funciona - IGNORAR
             // Tentar com wp_remote_get (mais confiável que HEAD) mas limitando o tamanho
-            $res = wp_remote_get( $url_clean, array( 
+            $res = wp_safe_remote_get( $url_clean, array( 
                 'timeout' => 8,
                 'redirection' => 3,
                 'user-agent' => 'WordPress/' . get_bloginfo( 'version' ) . '; ' . home_url(),
-                'sslverify' => false,
                 'httpversion' => '1.1',
                 'headers' => array(
                     'Range' => 'bytes=0-1023' // Apenas primeiros bytes para verificar
                 )
             ) );
+            
+            // Sem resposta do próprio site não há como confirmar: não marcar como quebrada
+            if ( is_wp_error( $res ) ) {
+                return false;
+            }
             
             if ( ! is_wp_error( $res ) ) {
                 $code = (int) wp_remote_retrieve_response_code( $res );
@@ -239,10 +248,9 @@ function faciro_url_is_broken( $url ){
                     }
                     
                     // Tentar com HEAD como confirmação
-                    $res_head = wp_remote_head( $url_clean, array( 
+                    $res_head = wp_safe_remote_head( $url_clean, array( 
                         'timeout' => 5,
-                        'redirection' => 5,
-                        'sslverify' => false
+                        'redirection' => 5
                     ) );
                     
                     if ( ! is_wp_error( $res_head ) ) {
@@ -319,11 +327,10 @@ function faciro_url_is_broken( $url ){
     // - Não está na biblioteca E
     // - Para locais: HTTP retornou 404 (ou erro de conexão)
     if ( ! $is_local ) {
-        $res = wp_remote_head( $url_clean, array( 
+        $res = wp_safe_remote_head( $url_clean, array( 
             'timeout' => 10,
             'redirection' => 5,
             'user-agent' => 'WordPress/' . get_bloginfo( 'version' ) . '; ' . home_url(),
-            'sslverify' => false,
             'httpversion' => '1.1'
         ) );
         
@@ -438,7 +445,7 @@ add_action( 'wp_ajax_faciro_settings_fix_broken_post', function(){
     $pid = absint( $_POST['post_id'] ?? 0 );
     if ( ! $pid ) { wp_send_json_error(); }
     $p = get_post( $pid );
-    if ( ! $p ) { wp_send_json_error(); }
+    if ( ! $p || ! current_user_can( 'edit_post', $pid ) ) { wp_send_json_error(); }
     
     // Remover imagens quebradas do conteúdo
     $content = $p->post_content;
@@ -450,24 +457,12 @@ add_action( 'wp_ajax_faciro_settings_fix_broken_post', function(){
         return $broken ? '' : $m[0];
     }, $content );
     
-    // Se o conteúdo tem blocos Gutenberg, também remover blocos de imagem quebrados
-    if ( has_blocks( $content ) ) {
-        // CORREÇÃO DE REGEX: Remover blocos de imagem inteiros se a imagem estiver quebrada
-        $content = preg_replace_callback( '#(.*?)#is', function( $m ) {
-            $block_content = $m[0];
-            // Extrair URLs do bloco
-            $srcs = faciro_extract_img_srcs( $block_content );
-            foreach( $srcs as $url ) {
-                if ( faciro_url_is_broken( $url ) ) {
-                    return ''; // Remover o bloco inteiro se tiver imagem quebrada
-                }
-            }
-            return $block_content;
-        }, $content );
+    if ( null === $content ) { wp_send_json_error(); }
+    if ( $content !== $p->post_content ) {
+        $updated = wp_update_post( wp_slash( array( 'ID' => $pid, 'post_content' => $content ) ), true );
+        if ( is_wp_error( $updated ) ) { wp_send_json_error( array( 'message' => $updated->get_error_message() ) ); }
     }
-    
-    wp_update_post( array( 'ID'=>$pid, 'post_content'=>$content ) );
-    
+
     // Remover thumbnail quebrada se houver
     $thumb_id = get_post_thumbnail_id( $pid );
     if ( $thumb_id ) {
@@ -477,82 +472,4 @@ add_action( 'wp_ajax_faciro_settings_fix_broken_post', function(){
         }
     }
     wp_send_json_success( array( 'done'=>true ) );
-} );
-
-add_action( 'wp_ajax_faciro_settings_prepare_broken_fix_all', function(){
-    if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error(); }
-    check_ajax_referer( 'faciro_settings_prepare_broken_fix_all' );
-    // Incluir sempre post, page e product, além de todos os CPTs públicos
-    $post_types = array( 'post', 'page' );
-    if ( post_type_exists( 'product' ) ) {
-        $post_types[] = 'product';
-    }
-    $custom_types = get_post_types( array( 'public' => true, '_builtin' => false ), 'names' );
-    $post_types = array_merge( $post_types, array_values( $custom_types ) );
-    $post_types = array_unique( $post_types );
-    $q = new WP_Query( array( 'post_type' => array_values( $post_types ), 'post_status' => array('publish','future','draft','pending','private'), 'fields' => 'ids', 'posts_per_page' => 1 ) );
-    wp_send_json_success( array( 'total'=>(int)$q->found_posts, 'batch'=>20 ) );
-} );
-
-add_action( 'wp_ajax_faciro_settings_process_broken_fix_all', function(){
-    if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error(); }
-    check_ajax_referer( 'faciro_settings_process_broken_fix_all' );
-    $page 	= max(1, absint($_POST['page'] ?? 1));
-    $batch = max(1, min(100, absint($_POST['batch'] ?? 20)));
-    // Incluir sempre post, page e product, além de todos os CPTs públicos
-    $post_types = array( 'post', 'page' );
-    if ( post_type_exists( 'product' ) ) {
-        $post_types[] = 'product';
-    }
-    $custom_types = get_post_types( array( 'public' => true, '_builtin' => false ), 'names' );
-    $post_types = array_merge( $post_types, array_values( $custom_types ) );
-    $post_types = array_unique( $post_types );
-    $q = new WP_Query( array(
-        'post_type' => array_values( $post_types ),'post_status' => array('publish','future','draft','pending','private'),
-        'orderby' => 'ID','order'=>'ASC','posts_per_page' => $batch,'paged'=>$page,'fields' => 'ids','no_found_rows'=>true
-    ) );
-    $processed=0;
-    foreach( $q->posts as $pid ){
-        $processed++;
-        $post = get_post( $pid );
-        
-        // Remover imagens quebradas do conteúdo
-        $content = $post->post_content;
-        
-        // Remover tags <img> quebradas
-        $content = preg_replace_callback( '#<img[^>]+src=["\']([^"\']+)["\'][^>]*>#i', function( $m ){
-            $u = $m[1]; 
-            $broken = faciro_url_is_broken( $u );
-            return $broken ? '' : $m[0];
-        }, $content );
-        
-        // Se o conteúdo tem blocos Gutenberg, também remover blocos de imagem quebrados
-        if ( has_blocks( $content ) ) {
-            // CORREÇÃO DE REGEX: Remover blocos de imagem inteiros se a imagem estiver quebrada
-            $content = preg_replace_callback( '#(.*?)#is', function( $m ) {
-                $block_content = $m[0];
-                // Extrair URLs do bloco
-                $srcs = faciro_extract_img_srcs( $block_content );
-                foreach( $srcs as $url ) {
-                    if ( faciro_url_is_broken( $url ) ) {
-                        return ''; // Remover o bloco inteiro se tiver imagem quebrada
-                    }
-                }
-                return $block_content;
-            }, $content );
-        }
-        
-        wp_update_post( array( 'ID'=>$pid, 'post_content'=>$content ) );
-        
-        // Remover thumbnail quebrada se houver
-        $thumb_id = get_post_thumbnail_id( $pid );
-        if ( $thumb_id ) {
-            $src = wp_get_attachment_url( $thumb_id );
-            if ( $src && faciro_url_is_broken( $src ) ) { 
-                delete_post_thumbnail( $pid ); 
-            }
-        }
-    }
-    $done = ( count($q->posts) < $batch || 0 === $processed );
-    wp_send_json_success( array( 'processed'=>$processed, 'done'=>$done ) );
 } );
